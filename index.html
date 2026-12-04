@@ -127,7 +127,7 @@ main{padding-top:10px}
 .g2{display:grid;gap:18px;align-items:start}.g2>div{display:grid;gap:18px;align-content:start}
 .tab .box{margin:0}
 @media(min-width:760px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.calg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-.narrow{max-width:760px;margin:0 auto}
+.narrow{max-width:820px}
 .calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calhd b{font-size:22px;font-weight:900}
 .calhd button{width:48px;font-size:24px;padding:0}
 .mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -184,10 +184,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--hot);outline:2px soli
 @media(max-width:700px){.tabs{border-top:1.5px solid var(--ink)}}
 .hico{filter:none}
 h1{text-shadow:none}
+/* desktop: tabs line up with the centred 1180px content; start tab = hero + sprawy on top, 14 days full width */
+@media(min-width:701px){.tabs{padding-left:max(5vw,16px,calc((100% - 1180px)/2));padding-right:max(5vw,16px,calc((100% - 1180px)/2));overflow-x:visible;flex-wrap:wrap}}
+@media(min-width:760px){[data-tab=start]>.g2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"h s" "t t"}[data-tab=start]>.g2>div{display:contents}#dzis{grid-area:h;align-self:stretch;display:grid}#dzis>#hero{height:100%}#sprawy{grid-area:s;align-self:stretch}#tydzien{grid-area:t}}
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}
 #login .form{width:min(380px,100%);background:var(--card)}
 #login h2{margin:0}
-#who{font-size:13px;color:var(--soft)}#who button{min-height:32px;padding:4px 10px;margin-left:6px}
+#who{font-size:13px;color:var(--soft);margin-left:auto;align-self:center}#who button{min-height:32px;padding:4px 10px;margin-left:6px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -311,11 +314,10 @@ h1{text-shadow:none}
 <header class="pad" id="top"><div class="wrap">
  <div class="top">
   <div><div class="date" id="today"></div><h1>Mój Domek</h1></div>
-  <svg class="hico" aria-hidden="true"><use href="#house"/></svg>
+  <div id="who" hidden></div><svg class="hico" aria-hidden="true"><use href="#house"/></svg>
  </div>
  <nav class="sumchips" id="sumChips" aria-label="Podsumowanie"></nav>
  <div id="warn" class="warn" hidden></div>
- <div id="who" hidden></div>
 </div></header>
 
 <nav class="tabs" aria-label="Karty">
