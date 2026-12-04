@@ -232,6 +232,18 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 .tabs a.on .bdg{background:#fff;color:var(--hot)}
 @media(min-width:701px) and (max-width:960px){.tabs a{padding:8px 10px;font-size:15px;gap:6px}.tabs svg{width:22px;height:22px}}
 @media(max-width:700px){.bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px var(--card)}.tabs a.on .bdg{background:var(--hot);color:#fff}}
+.shop .grp{margin-top:12px}.shop .grp h3{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin:0 0 4px}
+.shop .grp h3 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.shop .grp.low{background:#fff7e6;border:1px solid #f6d58a;border-radius:16px;padding:8px 10px}.shop .grp.low h3{color:#9a6200}
+.shop .row{gap:4px}
+.catsel{width:auto;min-height:30px;padding:2px 8px;font-size:12px;font-weight:800;border-radius:999px;color:color-mix(in srgb,var(--c) 70%,#000);background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);max-width:118px}
+.x.tg{opacity:.35;font-size:16px}.x.tg.on{opacity:1}.x.star.on{color:#e0a100}
+.qlbl{font-size:13px;font-weight:800;color:var(--soft);align-self:center;margin-right:2px}
+.qa.fav{background:#fffaf0}
+@media(max-width:560px){.catsel{width:26px;max-width:26px;min-height:26px;height:26px;padding:0;border-radius:50%;color:transparent;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,#fff);appearance:none;-webkit-appearance:none;flex:none;margin:0 4px}.catsel option{color:var(--ink)}}
+.shop .row label span{overflow-wrap:anywhere}
+.shop .row{border-color:var(--edge)}
+.shint{font-size:12px;color:var(--soft);margin:2px 0 4px;font-weight:600}
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}
 #login .form{width:min(380px,100%);background:var(--card)}
 #login h2{margin:0}
@@ -463,6 +475,7 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
    <button class="pri">Dodaj</button>
   </form>
   <div class="quick" id="quick"></div>
+  <p class="shint">Kolorowa kropka to dział sklepu (kliknij, żeby zmienić) · ⚡ kończy się, kup najpierw · ★ dodaj do ulubionych</p>
   <div id="shopList"></div>
   <button id="clearDone" style="margin-top:10px" hidden>Usuń kupione</button>
  </section></div>
@@ -509,7 +522,7 @@ function parseDates(txt){
   return [...new Set(txt.split(/[\s,;]+/).map(t=>{let m=t.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?t:null}).filter(Boolean))].sort();
 }
 
-const state={terminy:[],rachunki:[],zakupy:[],wydarzenia:[]};
+const state={terminy:[],rachunki:[],zakupy:[],wydarzenia:[],ulubione:[]};
 const ETYPES={lekarz:['Lekarz / zdrowie','kit'],urodziny:['Urodziny / rocznica','cake'],auto:['Auto / przegląd','car'],naprawa:['Serwis / naprawa','tools'],spotkanie:['Spotkanie','people'],wydarzenie:['Inne','star']};
 const REP={'':'nie powtarzaj',w:'co tydzień',m:'co miesiąc',y:'co rok'};
 // custom event as a schedule so occ() can expand repeats
@@ -537,6 +550,20 @@ const kc=k=>'var(--k-'+(KINDS[k]?k:'inne')+')';
 const sym=k=>KINDS[k]?.[1]||ETYPES[k]?.[1]||'dot';
 const fillOf=s=>{if(s.mode!=='repeat')return null;let prev=occ(s,addDays(TODAY,-800),TODAY).pop();if(s.doneOn&&(!prev||s.doneOn>prev))prev=s.doneOn;const next=occ(s,addDays(TODAY,1),addDays(TODAY,800))[0];if(!prev||!next)return null;return Math.min(1,Math.max(0,diff(prev,TODAY)/diff(prev,next)))};
 
+// shop sections in walking order; a product's section is guessed from its name and can be changed per item
+const SHOPCATS=[['warzywa','Owoce i warzywa','#3fae5a',/jabł|banan|pomidor|ogór|ziemniak|marchew|cebul|czosn|sałat|papryk|cytryn|pomarańcz|owoc|warzyw|kapust|brokuł|pietruszk|koper|grusz|truskaw|winogr|awokado|pieczark/i],
+ ['pieczywo','Pieczywo','#c98a3a',/chleb|bułk|bagiet|rogal|pieczyw|chałk|tortill|drożdżówk/i],
+ ['nabial','Nabiał i jajka','#4f8fe0',/mlek|ser|jogurt|masł|śmietan|kefir|twaróg|twarog|jaj|maślank|serek/i],
+ ['mieso','Mięso i ryby','#d9534f',/mięs|kurcz|szynk|kiełbas|parów|boczek|wędlin|ryb|łosoś|tuńczyk|indyk|wołow|wieprz|mielon|filet/i],
+ ['suche','Suche i przyprawy','#a0784f',/mąk|cukier|sól|ryż|makaron|kasz|płatk|olej|ocet|przypraw|pieprz|kawa|herbat|kakao|dżem|miód|konserw|sos|ketchup|majonez|musztard|keczup/i],
+ ['mrozonki','Mrożonki','#5bc0de',/mroż|lody|pizza/i],
+ ['napoje','Napoje','#2a9df4',/wod|sok|napój|napoj|piw|win|cola|lemoniad/i],
+ ['slodycze','Słodycze i przekąski','#e377c2',/czekolad|ciast|baton|chips|cukierk|żelk|paluszk|orzesz/i],
+ ['chemia','Chemia i dom','#8e6fd8',/papier|worki|płyn|proszek|kapsułk|gąbk|ręcznik|folia|zmywark|domestos|cif|tabletk|odświeżacz/i],
+ ['higiena','Higiena','#f0ad4e',/szampon|mydł|pasta|szczotk|dezodor|krem|żel pod|podpask|chusteczk|patyczk|maszynk/i],
+ ['inne','Inne','#9aa0a6',/$^/]];
+const guessCat=n=>(SHOPCATS.find(c=>c[3].test(n))||SHOPCATS.at(-1))[0];
+const catOf=p=>SHOPCATS.find(c=>c[0]===(p.cat||guessCat(p.name)))||SHOPCATS.at(-1);
 const QUICK=['Mleko','Chleb','Jajka','Masło','Ser','Woda','Kawa','Papier toaletowy','Worki na śmieci','Płyn do naczyń'];
 function widgets(ev){
   const pick=d=>state.terminy.filter(s=>occ(s,d,d).length);
@@ -562,7 +589,9 @@ function widgets(ev){
   const badge=(t,n,bad)=>{const a=document.querySelector('.tabs a[data-t='+t+']');let b=a.querySelector('.bdg');if(!n){b?.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.append(b)}b.textContent=n;b.classList.toggle('bad',!!bad)};
   badge('zakupy',left);badge('rachunki',late||soon,late);badge('wywozy',s0?'!':0);
   const have=new Set(state.zakupy.filter(p=>!p.done).map(p=>p.name.toLowerCase()));
-  $('quick').innerHTML=QUICK.filter(q=>!have.has(q.toLowerCase())).slice(0,8).map(q=>`<button class="qa" data-quick="${q}">+ ${q}</button>`).join('');
+  const favl=[...state.ulubione].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  if(favl.length){const fb=favl.filter(f=>!have.has(f.name.toLowerCase())).map(f=>`<button class="qa fav" data-quick="${esc(f.name)}">★ ${esc(f.name)}</button>`).join('');$('quick').innerHTML='<span class="qlbl">Ulubione:</span>'+(fb||'<span class="meta">wszystkie są już na liście</span>')}
+  else $('quick').innerHTML=QUICK.filter(q=>!have.has(q.toLowerCase())).slice(0,8).map(q=>`<button class="qa" data-quick="${q}">+ ${q}</button>`).join('');
 }
 
 function render(){
@@ -587,7 +616,18 @@ function render(){
   $('paidList').innerHTML=paid.slice(0,10).map(b=>`<div class="row"><span class="grow">${esc(b.name)} <span class="meta">${b.paidOn?'zapłacono '+nice(b.paidOn):''}</span></span><span class="amt">${b.amount?zl(+b.amount):''}</span><button class="x" data-unpay="${esc(b.id)}">Cofnij</button><button class="x" data-bdel="${esc(b.id)}" aria-label="Usuń">✕</button></div>`).join('');
   const items=[...state.zakupy].sort((a,b)=>(a.done-b.done)||(a.t-b.t)),left=items.filter(p=>!p.done).length;
   $('shopCount').textContent=items.length?left+' do kupienia':'';
-  $('shopList').innerHTML=items.length?items.map(p=>`<div class="row ${p.done?'done':''}"><label><input type="checkbox" data-tick="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.name)}</span></label><button class="x" data-pdel="${esc(p.id)}" aria-label="Usuń">✕</button></div>`).join(''):'<p class="empty">Lista jest pusta.</p>';
+  const favs=new Set(state.ulubione.map(f=>f.name.toLowerCase()));
+  const row=p=>{const c=catOf(p);return `<div class="row ${p.done?'done':''} ${p.low&&!p.done?'low':''}"><label><input type="checkbox" data-tick="${esc(p.id)}" ${p.done?'checked':''}><span>${esc(p.name)}</span></label>`+
+    (p.done?'':`<select class="catsel" data-pcat="${esc(p.id)}" aria-label="Dział" style="--c:${c[2]}">${SHOPCATS.map(k=>`<option value="${k[0]}" ${k[0]===c[0]?'selected':''}>${k[1]}</option>`).join('')}</select>`+
+    `<button class="x tg ${p.low?'on':''}" data-plow="${esc(p.id)}" title="Kończy się — kup w pierwszej kolejności" aria-label="Kończy się" aria-pressed="${!!p.low}">⚡</button>`+
+    `<button class="x tg star ${favs.has(p.name.toLowerCase())?'on':''}" data-pfav="${esc(p.name)}" title="Ulubione" aria-label="Ulubione">★</button>`)+
+    `<button class="x" data-pdel="${esc(p.id)}" aria-label="Usuń">✕</button></div>`};
+  const open=items.filter(p=>!p.done),low=open.filter(p=>p.low),done=items.filter(p=>p.done);
+  const groups=SHOPCATS.map(c=>[c,open.filter(p=>!p.low&&catOf(p)[0]===c[0])]).filter(g=>g[1].length);
+  $('shopList').innerHTML=!items.length?'<p class="empty">Lista jest pusta.</p>':
+    (low.length?`<div class="grp low"><h3>⚡ Kończy się — kup najpierw</h3>${low.map(row).join('')}</div>`:'')+
+    groups.map(([c,l])=>`<div class="grp"><h3><i style="background:${c[2]}"></i>${c[1]}</h3>${l.sort((a,b)=>a.t-b.t).map(row).join('')}</div>`).join('')+
+    (done.length?`<div class="grp"><h3>Kupione (${done.length})</h3>${done.map(row).join('')}</div>`:'');
   $('clearDone').hidden=!items.some(p=>p.done);
 }
 
@@ -614,16 +654,16 @@ $('sForm').onsubmit=e=>{e.preventDefault();
 $('sDates').oninput=()=>$('sDates').setCustomValidity('');
 
 $('bForm').onsubmit=e=>{e.preventDefault();safe(add('rachunki',{name:$('bName').value.trim(),amount:$('bAmt').value?+$('bAmt').value:null,due:$('bDue').value,monthly:$('bMonthly').checked,paid:false}));$('bForm').reset();$('bDue').value=TODAY};
-$('pForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(n)safe(add('zakupy',{name:n,done:false,t:Date.now()}));$('pName').value='';$('pName').focus()};
+$('pForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(n)safe(add('zakupy',{name:n,done:false,t:Date.now(),cat:guessCat(n)}));$('pName').value='';$('pName').focus()};
 $('clearDone').onclick=()=>state.zakupy.filter(p=>p.done).forEach(p=>safe(del('zakupy',p.id)));
 $('bDue').value=TODAY;
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data-etype],[data-evedit],[data-new],[data-edit],[data-quick],[data-out],[data-done],[data-pay],[data-unpay],[data-bdel],[data-pdel]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data-etype],[data-evedit],[data-new],[data-edit],[data-quick],[data-out],[data-done],[data-pay],[data-unpay],[data-bdel],[data-pdel],[data-plow],[data-pfav]');if(!b)return;const d=b.dataset;
   if(d.cal){calSel=d.cal;cal()}
   else if(d.etype){eType=d.etype;drawTypes();if(!$('eTitle').value)$('eTitle').placeholder=ETYPES[eType][0]}
   else if(d.evedit)openEv(state.wydarzenia.find(x=>x.id===d.evedit)||{})
   else if(d.new)openForm({kind:d.new});
-  else if(d.quick)safe(add('zakupy',{name:d.quick,done:false,t:Date.now()}));
+  else if(d.quick){const f=state.ulubione.find(x=>x.name===d.quick);safe(add('zakupy',{name:d.quick,done:false,t:Date.now(),cat:f?.cat||guessCat(d.quick)}))}
   else if(d.edit)openForm(state.terminy.find(s=>s.id===d.edit));
   else if(d.out){const on=b.classList.contains('on');d.out.split(',').forEach(id=>safe(upd('terminy',id,{outOn:on?'':d.day})))}
   else if(d.done)safe(upd('terminy',d.done,{start:TODAY,doneOn:TODAY}));
@@ -631,8 +671,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data
   else if(d.unpay)safe(upd('rachunki',d.unpay,{paid:false}));
   else if(d.bdel)safe(del('rachunki',d.bdel));
   else if(d.pdel)safe(del('zakupy',d.pdel));
+  else if(d.plow){const x=state.zakupy.find(p=>p.id===d.plow);safe(upd('zakupy',d.plow,{low:!x.low}))}
+  else if(d.pfav){const f=state.ulubione.find(x=>x.name.toLowerCase()===d.pfav.toLowerCase());const it=state.zakupy.find(p=>p.name===d.pfav);
+    safe(f?del('ulubione',f.id):add('ulubione',{name:d.pfav,cat:it?catOf(it)[0]:guessCat(d.pfav)}))}
 });
-document.addEventListener('change',e=>{const id=e.target.dataset?.tick;if(id)safe(upd('zakupy',id,{done:e.target.checked}))});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.tick)safe(upd('zakupy',d.tick,{done:e.target.checked}));else if(d.pcat)safe(upd('zakupy',d.pcat,{cat:e.target.value}))});
 
 // Calendar export: all-day events with an alarm at 18:00 the evening before.
 function ics(){
