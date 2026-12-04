@@ -236,7 +236,7 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 #login .form{width:min(380px,100%);background:var(--card)}
 #login h2{margin:0}
 #who:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;align-self:center;background:#fff;border:1px solid var(--edge,#e4dff0);border-radius:999px;padding:4px 4px 4px 4px;box-shadow:0 1px 2px #1f1b2e0f}
-#who .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(140deg,#a78bfa,var(--hot))}
+#who .av{width:36px;height:36px;border-radius:50%;display:block;border:1.5px solid #2d2a32;overflow:hidden;flex:none}#who .av svg{width:100%;height:100%;display:block}
 #who .nm{display:grid;line-height:1.1;font-weight:900;font-size:14px;padding-right:2px}#who small{font-size:11px;font-weight:700;color:var(--soft)}
 #who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
@@ -700,6 +700,17 @@ const SB_URL='https://vecgaschmlrptloncaby.supabase.co',SB_KEY='sb_publishable_d
 // logins are names; Supabase needs an email, so map 'Ania' -> 'ania@domek.local'
 const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+'@domek.local'};
 const who=e=>e.endsWith('@domek.local')?e.split('@')[0].replace(/^./,c=>c.toUpperCase()):e;
+// comic-style person avatars: ink outline, pastel fills; long hair for Ania, short for others
+const avatar=nm=>{const f=nm.toLowerCase()==='ania';const hair=f?'#8a4b2a':'#3b2a20',shirt=f?'#f9a8d4':'#93c5fd',bg=f?'#fde7f1':'#e0ecff';
+ return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${bg}"/>`+
+ (f?`<path d="M9 22c-1-9 4-15 11-15s12 6 11 15l1 9H8z" fill="${hair}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`:'')+
+ `<path d="M7 40c1-8 6-11 13-11s12 3 13 11z" fill="${shirt}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`+
+ `<path d="M17 25v4c0 2 6 2 6 0v-4" fill="#f6c8a4" stroke="#2d2a32" stroke-width="1.4"/>`+
+ `<ellipse cx="20" cy="18.5" rx="7.2" ry="8" fill="#ffd9bd" stroke="#2d2a32" stroke-width="1.4"/>`+
+ (f?`<path d="M12.6 17c1-6 5-8.5 9-8 3 .4 5.5 3 6 7-3-1-6-3-7.5-5.5C18.6 13 16 15.6 12.6 17z" fill="${hair}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`
+    :`<path d="M12.7 17.5c-.8-5.5 2.6-9 7.3-9s8.4 3 7.3 9c-1.4-2.4-3.3-3.9-6-4.2-2.4 1.8-5.4 2.6-8.6 4.2z" fill="${hair}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`)+
+ `<circle cx="17.3" cy="19.3" r="1" fill="#2d2a32"/><circle cx="22.7" cy="19.3" r="1" fill="#2d2a32"/><path d="M17.8 22.6c1.3 1.2 3.1 1.2 4.4 0" fill="none" stroke="#2d2a32" stroke-width="1.2" stroke-linecap="round"/>`+
+ `<circle cx="15.6" cy="21.6" r="1.2" fill="#f9a8b8" opacity=".7"/><circle cx="24.4" cy="21.6" r="1.2" fill="#f9a8b8" opacity=".7"/></svg>`};
 const showErr=t=>{$('warn').hidden=false;$('warn').textContent=t};
 // same shape as the artifact db, so add/upd/del stay unchanged; rows: domek_docs(id, coll, data jsonb)
 function sbDb(sb){
@@ -725,7 +736,7 @@ if(!window.supabase)fallback();else{
     const{data:m}=await sb.from('domek_members').select('email');
     if(!m?.length){$('login').hidden=false;$('lMsg').textContent='Konto '+who(session.user.email)+' nie ma jeszcze dostępu do Domku. Poproś o dodanie.';await sb.auth.signOut();return}
     $('login').hidden=true;$('who').hidden=false;const nm=who(session.user.email);
-    $('who').innerHTML=`<span class="av" aria-hidden="true">${nm[0].toUpperCase()}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><button type="button" class="lo" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
+    $('who').innerHTML=`<span class="av" aria-hidden="true">${avatar(nm)}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><button type="button" class="lo" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
     $('who').querySelector('.lo').onclick=()=>sb.auth.signOut().then(()=>location.reload());
     if(db)return;db=sbDb(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
