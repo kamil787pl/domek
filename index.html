@@ -226,6 +226,12 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
  .hico{width:40px;height:40px}
 }
 @media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "t t"}#szybko{grid-area:q}#dzis>#hero{height:auto}}
+.tabs a{position:relative}
+.bdg{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;font-weight:900;display:inline-grid;place-items:center;line-height:1}
+.bdg.bad{background:var(--bad)}
+.tabs a.on .bdg{background:#fff;color:var(--hot)}
+@media(min-width:701px) and (max-width:960px){.tabs a{padding:8px 10px;font-size:15px;gap:6px}.tabs svg{width:22px;height:22px}}
+@media(max-width:700px){.bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:11px;padding:0 5px;box-shadow:0 0 0 2px var(--card)}.tabs a.on .bdg{background:var(--hot);color:#fff}}
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}
 #login .form{width:min(380px,100%);background:var(--card)}
 #login h2{margin:0}
@@ -552,6 +558,9 @@ function widgets(ev){
     s0?`<a href="#start" class="sc" style="--c:${c}"><svg><use href="#${sym(s0.kind)}"/></svg>${day===TODAY?'Dziś':'Jutro'}: ${esc(s0.label||KINDS[s0.kind]?.[0])}</a>`:'',
     late?`<a href="#rachunki" class="sc bad" style="--c:var(--bad)"><svg><use href="#bill"/></svg>${late} po terminie</a>`:soon?`<a href="#rachunki" class="sc" style="--c:var(--k-rachunek)"><svg><use href="#bill"/></svg>${soon} do zapłaty w tym tygodniu</a>`:'',
     `<a href="#zakupy" class="sc" style="--c:var(--hot)"><svg><use href="#cart"/></svg>${left?left+' do kupienia':'zakupy zrobione'}</a>`].join('');
+  // counts live on the tab buttons instead of a pill row that pushed the menu down
+  const badge=(t,n,bad)=>{const a=document.querySelector('.tabs a[data-t='+t+']');let b=a.querySelector('.bdg');if(!n){b?.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.append(b)}b.textContent=n;b.classList.toggle('bad',!!bad)};
+  badge('zakupy',left);badge('rachunki',late||soon,late);badge('wywozy',s0?'!':0);
   const have=new Set(state.zakupy.filter(p=>!p.done).map(p=>p.name.toLowerCase()));
   $('quick').innerHTML=QUICK.filter(q=>!have.has(q.toLowerCase())).slice(0,8).map(q=>`<button class="qa" data-quick="${q}">+ ${q}</button>`).join('');
 }
@@ -681,7 +690,7 @@ const TABS=['start','wywozy','kalendarz','rachunki','zakupy'];let curTab='';
 function route(){let t=location.hash.slice(1);if(!TABS.includes(t))t='start';
   document.querySelectorAll('.tab').forEach(s=>s.hidden=s.dataset.tab!==t);
   document.querySelectorAll('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);a.toggleAttribute('aria-current',a.dataset.t===t)});
-  $('sumChips').hidden=t!=='start';
+  $('sumChips').hidden=true;
   if(t!==curTab){curTab=t;scrollTo(0,0)}}
 addEventListener('hashchange',route);
 const goTab=t=>{if(location.hash!=='#'+t)location.hash=t;route()};
