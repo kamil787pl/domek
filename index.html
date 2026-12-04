@@ -248,7 +248,7 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 #login .form{width:min(380px,100%);background:var(--card)}
 #login h2{margin:0}
 #who:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;align-self:center;background:#fff;border:1px solid var(--edge,#e4dff0);border-radius:999px;padding:4px 4px 4px 4px;box-shadow:0 1px 2px #1f1b2e0f}
-#who .av{width:36px;height:36px;border-radius:50%;display:block;border:1.5px solid #2d2a32;overflow:hidden;flex:none}#who .av svg{width:100%;height:100%;display:block}
+#who .av{width:36px;height:36px;border-radius:50%;display:block;overflow:hidden;flex:none}#who .av svg{width:100%;height:100%;display:block}
 #who .nm{display:grid;line-height:1.1;font-weight:900;font-size:14px;padding-right:2px}#who small{font-size:11px;font-weight:700;color:var(--soft)}
 #who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
@@ -743,17 +743,32 @@ const SB_URL='https://vecgaschmlrptloncaby.supabase.co',SB_KEY='sb_publishable_d
 // logins are names; Supabase needs an email, so map 'Ania' -> 'ania@domek.local'
 const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+'@domek.local'};
 const who=e=>e.endsWith('@domek.local')?e.split('@')[0].replace(/^./,c=>c.toUpperCase()):e;
-// comic-style person avatars: ink outline, pastel fills; long hair for Ania, short for others
-const avatar=nm=>{const f=nm.toLowerCase()==='ania';const hair=f?'#8a4b2a':'#3b2a20',shirt=f?'#f9a8d4':'#93c5fd',bg=f?'#fde7f1':'#e0ecff';
- return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${bg}"/>`+
- (f?`<path d="M9 22c-1-9 4-15 11-15s12 6 11 15l1 9H8z" fill="${hair}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`:'')+
- `<path d="M7 40c1-8 6-11 13-11s12 3 13 11z" fill="${shirt}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`+
- `<path d="M17 25v4c0 2 6 2 6 0v-4" fill="#f6c8a4" stroke="#2d2a32" stroke-width="1.4"/>`+
- `<ellipse cx="20" cy="18.5" rx="7.2" ry="8" fill="#ffd9bd" stroke="#2d2a32" stroke-width="1.4"/>`+
- (f?`<path d="M12.6 17c1-6 5-8.5 9-8 3 .4 5.5 3 6 7-3-1-6-3-7.5-5.5C18.6 13 16 15.6 12.6 17z" fill="${hair}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`
-    :`<path d="M12.7 17.5c-.8-5.5 2.6-9 7.3-9s8.4 3 7.3 9c-1.4-2.4-3.3-3.9-6-4.2-2.4 1.8-5.4 2.6-8.6 4.2z" fill="${hair}" stroke="#2d2a32" stroke-width="1.4" stroke-linejoin="round"/>`)+
- `<circle cx="17.3" cy="19.3" r="1" fill="#2d2a32"/><circle cx="22.7" cy="19.3" r="1" fill="#2d2a32"/><path d="M17.8 22.6c1.3 1.2 3.1 1.2 4.4 0" fill="none" stroke="#2d2a32" stroke-width="1.2" stroke-linecap="round"/>`+
- `<circle cx="15.6" cy="21.6" r="1.2" fill="#f9a8b8" opacity=".7"/><circle cx="24.4" cy="21.6" r="1.2" fill="#f9a8b8" opacity=".7"/></svg>`};
+// illustrated avatars (style chosen by the user); unknown names get Kamil's look
+const AVP={
+ kamil:{skin:'#f1c6a5',skinS:'#d9a283',hair:'#3a2a20',hairH:'#5a4130',shirt:'#3b6fd8',shirtS:'#2c56ad',bg1:'#dbe8ff',bg2:'#b9d0fb',name:'Kamil'},
+ ania:{skin:'#f6d2b8',skinS:'#e0ae8f',hair:'#8b4a26',hairH:'#b06536',shirt:'#e0628f',shirtS:'#bf4774',bg1:'#ffe3ee',bg2:'#fbc4d8',name:'Ania'}};
+let n=0;const id=p=>p+(++n);
+// 1. Ilustracja: flat shading, no outline, facial features
+function ill(k){const c=AVP[k],f=k==='ania',g=id('g');return `<svg viewBox="0 0 120 120"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg1}"/><stop offset="1" stop-color="${c.bg2}"/></linearGradient><clipPath id="${g}c"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+<circle cx="60" cy="60" r="60" fill="url(#${g})"/><g clip-path="url(#${g}c)">
+${f?`<path d="M30 70c-4-30 10-50 30-50s34 20 30 50l4 34H26z" fill="${c.hair}"/>`:''}
+<path d="M18 124c2-24 18-34 42-34s40 10 42 34z" fill="${c.shirt}"/>
+<path d="M18 124c2-24 18-34 42-34 -10 6-18 18-20 34z" fill="${c.shirtS}" opacity=".6"/>
+<path d="M49 74h22v14c0 8-22 8-22 0z" fill="${c.skinS}"/>
+<path d="M50 90l10 9 10-9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity=".85"/>
+<ellipse cx="38" cy="58" rx="5" ry="7" fill="${c.skinS}"/><ellipse cx="82" cy="58" rx="5" ry="7" fill="${c.skinS}"/>
+<path d="M60 30c14 0 23 10 23 26 0 17-10 27-23 27S37 73 37 56c0-16 9-26 23-26z" fill="${c.skin}"/>
+<path d="M60 83c-13 0-23-10-23-27 0 0 4 22 23 23z" fill="${c.skinS}" opacity=".5"/>
+${f?`<path d="M36 58c-2-20 8-31 24-31s27 11 25 31c-6-6-12-14-14-20-8 9-20 15-35 20z" fill="${c.hair}"/><path d="M58 30c8-1 16 3 20 9" stroke="${c.hairH}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 60c2 14 4 26 6 40" stroke="${c.hairH}" stroke-width="2.5" fill="none" opacity=".7"/>`
+ :`<path d="M36 54c-3-18 8-29 24-29 15 0 27 9 24 27-3-7-8-11-14-12-10 4-22 6-34 14z" fill="${c.hair}"/><path d="M48 31c8-4 20-4 28 2" stroke="${c.hairH}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 66c2 12 9 17 20 17s18-5 20-17c-3 5-8 7-11 6-3-2-6-2-9-2s-6 0-9 2c-3 1-8-1-11-6z" fill="${c.hair}" opacity=".18"/>`}
+<path d="M45 51q6-4 11 0M64 51q5-4 11 0" stroke="${c.hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="50.5" cy="58" rx="3" ry="3.4" fill="#2a2230"/><ellipse cx="69.5" cy="58" rx="3" ry="3.4" fill="#2a2230"/>
+<circle cx="51.5" cy="57" r="1" fill="#fff"/><circle cx="70.5" cy="57" r="1" fill="#fff"/>
+<path d="M60 60v8c0 1.5-2 2-3.5 1.6" stroke="${c.skinS}" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M53 73q7 5 14 0" stroke="#a8505a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+${f?`<ellipse cx="45" cy="67" rx="4" ry="2.4" fill="#f29aa6" opacity=".45"/><ellipse cx="75" cy="67" rx="4" ry="2.4" fill="#f29aa6" opacity=".45"/><circle cx="37" cy="66" r="2" fill="#f5d36a"/><circle cx="83" cy="66" r="2" fill="#f5d36a"/>`:''}
+</g></svg>`}
+const avatar=nm=>ill(nm.toLowerCase()==='ania'?'ania':'kamil');
 const showErr=t=>{$('warn').hidden=false;$('warn').textContent=t};
 // same shape as the artifact db, so add/upd/del stay unchanged; rows: domek_docs(id, coll, data jsonb)
 function sbDb(sb){
