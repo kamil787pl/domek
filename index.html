@@ -242,6 +242,13 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 .rcard .row{padding:6px 0}.rcard .row label{min-height:34px;font-weight:600}
 .rcard details{margin-top:8px}.rcard summary{cursor:pointer;font-weight:800;color:var(--soft)}.rcard ol{padding-left:22px;margin:8px 0;line-height:1.5}
 @media(max-width:400px){.tabs a{font-size:11px}}
+html.xmas{--xs:inline}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #cdd6ee,0 0 5px #9fb0d6;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+.xmsg{color:#d23f3f;font-weight:900}
+@media(max-width:560px){.xmsg{display:block}.xdot{display:none}}
 .bdg{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--hot);color:#fff;font-size:12px;font-weight:900;display:inline-grid;place-items:center;line-height:1}
 .bdg.bad{background:var(--bad)}
 .tabs a.on .bdg{background:#fff;color:var(--hot)}
@@ -377,6 +384,7 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 <g fill="#fff" stroke="#e0d3bf" stroke-width=".8"><path d="M4 92h3v14H4zM10 92h3v14h-3zM16 92h3v14h-3z"/><rect x="2" y="96" width="19" height="2.4"/><rect x="2" y="101" width="19" height="2.4"/></g>
 <rect x="100" y="70" width="4" height="36" fill="#8a5a3c"/><circle cx="102" cy="62" r="13" fill="#4fae5c"/><circle cx="96" cy="66" r="8" fill="#3f9a4c"/><circle cx="107" cy="57" r="6" fill="#6cc479"/>
 <g><rect x="86" y="96" width="9" height="10" rx="1" fill="#4b4f59"/><rect x="85" y="94" width="11" height="3" rx="1" fill="#33363d"/><rect x="88" y="99" width="5" height="1.3" fill="#7d828c"/></g>
+<g style="display:var(--xs,none)"><ellipse cx="60" cy="108.5" rx="54" ry="5" fill="#fff"/><path d="M11.5 60.5 60 20.5l48.5 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 51q1 5 3 0M44 37q1 6 3 0M76 37q1 5 3 0M92 49q1 6 3 0" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="76.5" y="14.5" width="17" height="6" rx="3" fill="#fff"/><path d="M20 66 58 35 62 35 100 66" fill="none" stroke="#2d3b2f" stroke-width="1" opacity=".5"/><circle cx="23.2" cy="63.4" r="2.3" fill="#ff4d4d"/><circle cx="29.5" cy="58.2" r="2.3" fill="#ffd34d"/><circle cx="35.8" cy="53.1" r="2.3" fill="#4dc3ff"/><circle cx="42.2" cy="47.9" r="2.3" fill="#7be07b"/><circle cx="48.5" cy="42.8" r="2.3" fill="#ff4d4d"/><circle cx="54.8" cy="37.6" r="2.3" fill="#ffd34d"/><circle cx="65.2" cy="37.6" r="2.3" fill="#4dc3ff"/><circle cx="71.5" cy="42.8" r="2.3" fill="#7be07b"/><circle cx="77.8" cy="47.9" r="2.3" fill="#ff4d4d"/><circle cx="84.2" cy="53.1" r="2.3" fill="#ffd34d"/><circle cx="90.5" cy="58.2" r="2.3" fill="#4dc3ff"/><circle cx="96.8" cy="63.4" r="2.3" fill="#7be07b"/><circle cx="102" cy="53" r="2" fill="#ff4d4d"/><circle cx="95" cy="63" r="2" fill="#ffd34d"/><circle cx="108" cy="62" r="2" fill="#4dc3ff"/><circle cx="60" cy="76" r="5" fill="none" stroke="#2f8f46" stroke-width="2.6"/><circle cx="60" cy="81" r="1.4" fill="#e23b3b"/><path d="M85 94.5h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
 </symbol>
  <symbol id="house" viewBox="0 0 24 24">
   <rect x="16" y="3" width="2.6" height="5" fill="#a9583f"/>
@@ -661,9 +669,20 @@ function widgets(ev){
   else $('quick').innerHTML=QUICK.filter(q=>!have.has(q.toLowerCase())).slice(0,8).map(q=>`<button class="qa" data-quick="${q}">+ ${q}</button>`).join('');
 }
 
+// Christmas mood: automatic 1 Dec – 6 Jan, per-device override in localStorage ('on'/'off')
+const xmasPref=()=>{try{return localStorage.getItem('domek-xmas')||''}catch{return''}};
+const xmasSeason=d=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+const xmasOn=()=>xmasPref()==='on'||(xmasPref()!=='off'&&xmasSeason(new Date()));
+const xmasMsg=d=>{const m=d.getMonth(),n=d.getDate();if(m===0)return n===1?'Szczęśliwego Nowego Roku!':'Wesołych Świąt i dobrego roku';if(n<24){const k=24-n;return 'do Wigilii '+k+(k===1?' dzień':' dni')}if(n<=26)return 'Wesołych Świąt!';return n===31?'Sylwester!':'Wesołych Świąt'};
+function xmasApply(){const on=xmasOn();document.documentElement.classList.toggle('xmas',on);let el=document.getElementById('snow');
+  if(on&&!el){el=document.createElement('div');el.id='snow';el.setAttribute('aria-hidden','true');
+    el.innerHTML=Array.from({length:28},()=>{const sz=3+Math.random()*4.5;return `<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s;opacity:${(.45+Math.random()*.45).toFixed(2)}"></i>`}).join('');document.body.append(el)}
+  else if(!on)el?.remove();if(typeof render==='function'&&$('today').textContent)render()}
+window.domekXmas=v=>{try{v?localStorage.setItem('domek-xmas',v):localStorage.removeItem('domek-xmas')}catch{}xmasApply()};
+window.domekXmasOn=xmasOn;
 function render(){
   const d0=new Date();
-  $('today').textContent=DAYS_L[d0.getDay()]+', '+nice(TODAY)+' '+d0.getFullYear();
+  $('today').innerHTML=esc(DAYS_L[d0.getDay()]+', '+nice(TODAY)+' '+d0.getFullYear())+(xmasOn()?` <span class="xmsg"><span class="xdot">· </span>${esc(xmasMsg(d0))}</span>`:'');
   const ev=events(TODAY,addDays(TODAY,45));
   widgets(ev);
   cal();
@@ -856,7 +875,7 @@ function route(){let t=location.hash.slice(1);if(!TABS.includes(t))t='start';
 addEventListener('hashchange',route);
 const goTab=t=>{if(location.hash!=='#'+t)location.hash=t;route()};
 
-render();route();
+xmasApply();render();route();
 const SB_URL='https://vecgaschmlrptloncaby.supabase.co',SB_KEY='sb_publishable_db5u20YmJPH3LoLNsLJMLQ_gdPtgmuT';
 // logins are names; Supabase needs an email, so map 'Ania' -> 'ania@domek.local'
 const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+'@domek.local'};
@@ -902,12 +921,16 @@ async function profileInit(sb,session,nm){
    <div class="ptypes">${TYPES.map(([k,l])=>`<label><input type="checkbox" data-ptype="${k}" checked><span>${l}</span></label>`).join('')}</div>
    <button type="button" id="pTest">Wyślij próbne powiadomienie</button>
    <p class="pnote" id="pIos" hidden>Na iPhonie powiadomienia działają po dodaniu Domku do ekranu początkowego: w Safari Udostępnij → „Do ekranu początkowego”, potem otwórz Domek z ikony.</p>
+   <h3>Wygląd</h3>
+   <label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1 grudnia – 6 stycznia)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label>
    <button type="button" id="pOut" class="pout">Wyloguj</button></div>`;
   document.body.append(el);
   const open=()=>{el.hidden=false},close=()=>{el.hidden=true};
   $('who').onclick=open;$('who').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   $('pClose').onclick=close;el.onclick=e=>{if(e.target===el)close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   $('pOut').onclick=()=>sb.auth.signOut().then(()=>location.reload());
+  try{$('pXmas').value=localStorage.getItem('domek-xmas')||''}catch{}
+  $('pXmas').onchange=()=>window.domekXmas?.($('pXmas').value);
   // prefs (shared across this person's devices)
   let prefs={hour:18,types:{wywozy:true,szambo:true,rachunki:true,wydarzenia:true}};
   const {data:pr}=await sb.from('domek_prefs').select('hour,types').eq('email',email).maybeSingle();if(pr)prefs={...prefs,...pr};
