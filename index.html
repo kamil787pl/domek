@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f0fb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Domek">
 <title>Domek</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -250,7 +256,8 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 #who:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;align-self:center;background:#fff;border:1px solid var(--edge,#e4dff0);border-radius:999px;padding:4px 4px 4px 4px;box-shadow:0 1px 2px #1f1b2e0f}
 #who .av{width:36px;height:36px;border-radius:50%;display:block;overflow:hidden;flex:none}#who .av svg{width:100%;height:100%;display:block}
 #who .nm{display:grid;line-height:1.1;font-weight:900;font-size:14px;padding-right:2px}#who small{font-size:11px;font-weight:700;color:var(--soft)}
-#who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}
+#who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}#who .bell.on{color:#fff;background:var(--hot);border-color:var(--hot)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#2d2a32;color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px -10px #0008}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
 </style>
 
@@ -769,6 +776,24 @@ ${f?`<path d="M36 58c-2-20 8-31 24-31s27 11 25 31c-6-6-12-14-14-20-8 9-20 15-35 
 ${f?`<ellipse cx="45" cy="67" rx="4" ry="2.4" fill="#f29aa6" opacity=".45"/><ellipse cx="75" cy="67" rx="4" ry="2.4" fill="#f29aa6" opacity=".45"/><circle cx="37" cy="66" r="2" fill="#f5d36a"/><circle cx="83" cy="66" r="2" fill="#f5d36a"/>`:''}
 </g></svg>`}
 const avatar=nm=>ill(nm.toLowerCase()==='ania'?'ania':'kamil');
+const FN=SB_URL+'/functions/v1/domek-push';
+const toast=t=>{let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.append(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,7000)};
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+// push: bell in the user chip; iPhone needs the app opened from the home screen first
+async function pushInit(sb,session,bell){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){bell.onclick=()=>toast(/iPhone|iPad/.test(navigator.userAgent)?'Na iPhonie: w Safari kliknij Udostępnij, potem „Do ekranu początkowego”. Otwórz Domek z ikony i kliknij dzwonek.':'Ta przeglądarka nie obsługuje powiadomień.');return}
+  const reg=await navigator.serviceWorker.register('sw.js').catch(()=>null);if(!reg){bell.onclick=()=>toast('Powiadomienia działają tylko na stronie kamil787pl.github.io/domek.');return}
+  let sub=await reg.pushManager.getSubscription();bell.classList.toggle('on',!!sub);
+  const call=action=>fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action})}).then(r=>r.json());
+  bell.onclick=async()=>{
+    if(sub){await sb.from('domek_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();sub=null;bell.classList.remove('on');return toast('Powiadomienia wyłączone na tym urządzeniu.')}
+    if(await Notification.requestPermission()!=='granted')return toast('Bez zgody na powiadomienia nie da się ich włączyć. Zmień to w ustawieniach przeglądarki.');
+    try{const {key}=await fetch(FN+'?action=key',{headers:{Authorization:'Bearer '+session.access_token}}).then(r=>r.json());
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+      const {error}=await sb.from('domek_push').upsert({endpoint:sub.endpoint,sub:sub.toJSON()});if(error)throw error;
+      bell.classList.add('on');const r=await call('test');toast(r.sent?'Powiadomienia włączone. Przyszło próbne, a codziennie o 18:00 dostaniesz przypomnienie, jeśli jutro coś jest.':'Włączone, ale próbne powiadomienie nie doszło.')}
+    catch(e){toast('Nie udało się włączyć powiadomień: '+(e.message||e))}};
+}
 const showErr=t=>{$('warn').hidden=false;$('warn').textContent=t};
 // same shape as the artifact db, so add/upd/del stay unchanged; rows: domek_docs(id, coll, data jsonb)
 function sbDb(sb){
@@ -794,8 +819,9 @@ if(!window.supabase)fallback();else{
     const{data:m}=await sb.from('domek_members').select('email');
     if(!m?.length){$('login').hidden=false;$('lMsg').textContent='Konto '+who(session.user.email)+' nie ma jeszcze dostępu do Domku. Poproś o dodanie.';await sb.auth.signOut();return}
     $('login').hidden=true;$('who').hidden=false;const nm=who(session.user.email);
-    $('who').innerHTML=`<span class="av" aria-hidden="true">${avatar(nm)}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><button type="button" class="lo" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
-    $('who').querySelector('.lo').onclick=()=>sb.auth.signOut().then(()=>location.reload());
+    $('who').innerHTML=`<span class="av" aria-hidden="true">${avatar(nm)}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><button type="button" class="lo bell" title="Powiadomienia" aria-label="Powiadomienia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg></button><button type="button" class="lo" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
+    $('who').querySelector('.lo:not(.bell)').onclick=()=>sb.auth.signOut().then(()=>location.reload());
+    pushInit(sb,session,$('who').querySelector('.bell'));
     if(db)return;db=sbDb(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
   sb.auth.getSession().then(({data})=>start(data.session));
