@@ -193,10 +193,47 @@ h1{text-shadow:none}
 /* desktop: tabs line up with the centred 1180px content; start tab = hero + sprawy on top, 14 days full width */
 @media(min-width:701px){.tabs{padding-left:max(5vw,16px,calc((100% - 1180px)/2));padding-right:max(5vw,16px,calc((100% - 1180px)/2));overflow-x:visible;flex-wrap:wrap}}
 @media(min-width:760px){[data-tab=start]>.g2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"h s" "t t"}[data-tab=start]>.g2>div{display:contents}#dzis{grid-area:h;align-self:stretch;display:grid}#dzis>#hero{height:100%}#sprawy{grid-area:s;align-self:stretch}#tydzien{grid-area:t}}
+/* modern refresh: soft cards instead of ink offset shadows; Komiks icons kept */
+:root{--edge:#e4dff0;--shadow:0 1px 2px #1f1b2e0f,0 12px 32px -20px #4c2d9a59}
+h1{font-size:clamp(26px,4vw,38px)}
+.date{font-size:14px}
+.box,.w,.sc,.tile,.sum,.form{border:1px solid var(--edge)}
+.box,.hero{box-shadow:var(--shadow)}
+.hero{border:1px solid color-mix(in srgb,var(--c) 30%,var(--edge))}
+.cd,.cell{border:1px solid var(--edge)}
+.cd.now,.cell.now{border-color:var(--hot)}
+.nrow .ni,.ic,.hi,.badge{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+h2{font-size:19px}
+button:not(.x):not(.nrow):not(.tile):not(.cd),.when2,.out{border:1px solid var(--edge);background:#fff;transition:background .15s,border-color .15s}
+button:not(.x):not(.nrow):not(.tile):not(.cd):hover{border-color:color-mix(in srgb,var(--hot) 45%,var(--edge))}
+button.pri:not(.x):not(.nrow):not(.tile):not(.cd),.when2.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+button.ok:not(.x):not(.nrow):not(.tile):not(.cd){background:#dcf5e5;border-color:#a7e3bf;color:#14532d}
+input,select,textarea{border:1px solid var(--edge);background:#fff}
+.shop input[type=checkbox],.gauge{border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.gos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.gos button{display:grid;justify-items:center;gap:4px;padding:10px 4px;font-size:14px}
+.gos svg{width:26px;height:26px;color:var(--hot)}
+@media(min-width:701px){
+ .tabs{gap:4px}
+ .tabs a{padding:9px 16px;border:1px solid transparent}
+ .tabs a.on{background:var(--hot);color:#fff;border-color:var(--hot)}
+ .tabs a.on svg{filter:brightness(0) invert(1)}
+ .tabs a:not(.on):hover{background:#fff;border-color:var(--edge)}
+}
+@media(max-width:700px){
+ .tabs{border-top:1px solid var(--edge);box-shadow:0 -6px 20px -12px #4c2d9a40}
+ .tabs a.on{border:0;background:color-mix(in srgb,var(--hot) 12%,#fff)}
+ .hico{width:40px;height:40px}
+}
+@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "t t"}#szybko{grid-area:q}#dzis>#hero{height:auto}}
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}
 #login .form{width:min(380px,100%);background:var(--card)}
 #login h2{margin:0}
-#who{font-size:13px;color:var(--soft);margin-left:auto;align-self:center}#who button{min-height:32px;padding:4px 10px;margin-left:6px}
+#who:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;align-self:center;background:#fff;border:1px solid var(--edge,#e4dff0);border-radius:999px;padding:4px 4px 4px 4px;box-shadow:0 1px 2px #1f1b2e0f}
+#who .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(140deg,#a78bfa,var(--hot))}
+#who .nm{display:grid;line-height:1.1;font-weight:900;font-size:14px;padding-right:2px}#who small{font-size:11px;font-weight:700;color:var(--soft)}
+#who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}
+@media(max-width:700px){#who:not([hidden])~.hico{display:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -336,6 +373,10 @@ h1{text-shadow:none}
 <main class="pad"><div class="wrap">
  <div class="tab" data-tab="start"><div class="g2">
   <div><section id="dzis"><div id="hero"></div></section>
+   <section class="box" id="szybko"><h2><span class="hi" style="--c:var(--k-zakupy,var(--hot))"><svg><use href="#cart"/></svg></span>Szybko dodaj</h2>
+    <form class="add" id="qForm" style="margin:0"><input type="text" id="qName" placeholder="Do kupienia, np. chleb" aria-label="Do kupienia" autocomplete="off"><button class="pri">Dodaj</button></form>
+    <div class="gos"><button type="button" data-go="rachunki"><svg><use href="#bill"/></svg>Rachunek</button><button type="button" data-go="kalendarz"><svg><use href="#cal"/></svg>Wydarzenie</button><button type="button" data-go="wywozy"><svg><use href="#bin"/></svg>Wywóz</button></div>
+   </section>
    <section class="box" id="tydzien"><h2><span class="hi" style="--c:var(--hot)"><svg><use href="#cal"/></svg></span>Najbliższe 14 dni</h2><div class="strip" id="strip"></div></section></div>
   <div><section class="box" id="sprawy">
   <h2><span class="hi" style="--c:var(--k-rachunek)"><svg><use href="#bill"/></svg></span>Najbliższe sprawy</h2>
@@ -625,6 +666,9 @@ const drawTypes=()=>{$('eTypes').innerHTML=Object.entries(ETYPES).map(([k,v])=>`
 function openEv(e){eType=e.type||'lekarz';drawTypes();$('eForm').hidden=false;$('eAdd').hidden=true;$('eId').value=e.id||'';$('eTitle').value=e.title||'';$('eDate').value=e.date||calSel;$('eTime').value=e.time||'';$('eRep').value=e.repeat||'';$('eNote').value=e.note||'';$('eDel').hidden=!e.id;$('eForm').scrollIntoView({block:'nearest',behavior:'smooth'});$('eTitle').focus({preventScroll:true})}
 const closeEv=()=>{$('eForm').hidden=true;$('eAdd').hidden=false};
 $('eAdd').onclick=()=>openEv({});
+$('qForm').onsubmit=e=>{e.preventDefault();const v=$('qName').value.trim();if(!v)return;safe(add('zakupy',{name:v,done:false,t:Date.now()}));$('qName').value=''};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;goTab(g);
+  if(g==='rachunki')$('bName').focus();else if(g==='kalendarz')openEv({});else $('presets').scrollIntoView({block:'center',behavior:'smooth'})});
 $('eCancel').onclick=closeEv;
 $('eDel').onclick=()=>{if($('eDel').dataset.sure){safe(del('wydarzenia',$('eId').value));closeEv()}else{$('eDel').dataset.sure=1;$('eDel').textContent='Na pewno usunąć?';setTimeout(()=>{delete $('eDel').dataset.sure;$('eDel').textContent='Usuń'},4000)}};
 $('eForm').onsubmit=ev=>{ev.preventDefault();const e={type:eType,title:$('eTitle').value.trim(),date:$('eDate').value,time:$('eTime').value,repeat:$('eRep').value,note:$('eNote').value.trim()};if(!e.date)return;
@@ -671,8 +715,9 @@ if(!window.supabase)fallback();else{
     if(!session){$('login').hidden=false;return}
     const{data:m}=await sb.from('domek_members').select('email');
     if(!m?.length){$('login').hidden=false;$('lMsg').textContent='Konto '+who(session.user.email)+' nie ma jeszcze dostępu do Domku. Poproś o dodanie.';await sb.auth.signOut();return}
-    $('login').hidden=true;$('who').hidden=false;$('who').textContent='Zalogowano: '+who(session.user.email);
-    const out=document.createElement('button');out.textContent='Wyloguj';out.onclick=()=>sb.auth.signOut().then(()=>location.reload());$('who').append(out);
+    $('login').hidden=true;$('who').hidden=false;const nm=who(session.user.email);
+    $('who').innerHTML=`<span class="av" aria-hidden="true">${nm[0].toUpperCase()}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><button type="button" class="lo" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
+    $('who').querySelector('.lo').onclick=()=>sb.auth.signOut().then(()=>location.reload());
     if(db)return;db=sbDb(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
   sb.auth.getSession().then(({data})=>start(data.session));
