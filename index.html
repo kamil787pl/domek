@@ -335,6 +335,24 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
   <path d="M12 1.6v20.8c4.8-1.8 8.4-6 8.4-11.2V4.8z" fill="#000" opacity=".13"/>
   <path d="m7.8 11.8 3 3 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
  </symbol>
+ <symbol id="dom" viewBox="0 0 120 120">
+<ellipse cx="60" cy="108" rx="54" ry="8" fill="#a8dba0"/>
+<path d="M14 106h92v4H14z" fill="#7cc98a"/>
+<g opacity=".55" fill="#fff"><circle cx="86" cy="14" r="5"/><circle cx="92" cy="9" r="6.5"/><circle cx="99" cy="6" r="4.5"/></g>
+<rect x="80" y="22" width="10" height="20" fill="#9c4f37"/><rect x="78" y="19" width="14" height="5" rx="1" fill="#7d3d2a"/>
+<path d="M24 56h72v50H24z" fill="#fff6ea"/><path d="M72 56h24v50H72z" fill="#f1e2cc"/>
+<path d="M14 60 60 22l46 38-4 5-42-34-42 34z" fill="#e8644a"/>
+<path d="M18 63 60 28l42 35" fill="none" stroke="#c94a33" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M60 22 106 60l-4 5L60 30z" fill="#c94a33"/>
+<path d="M50 50h20v14H50z" fill="#fff6ea"/><circle cx="60" cy="49" r="7" fill="#8fd0f5" stroke="#fff" stroke-width="2.5"/><path d="M60 42v14M53 49h14" stroke="#fff" stroke-width="1.6"/>
+<rect x="30" y="70" width="18" height="16" rx="1.5" fill="#8fd0f5"/><path d="M39 70v16M30 78h18" stroke="#fff" stroke-width="2"/><path d="M30 70l8 0-8 9z" fill="#fff" opacity=".45"/><rect x="28" y="86" width="22" height="3" rx="1" fill="#d7c2a3"/>
+<rect x="74" y="70" width="16" height="16" rx="1.5" fill="#8fd0f5"/><path d="M82 70v16M74 78h16" stroke="#fff" stroke-width="2"/><rect x="72" y="86" width="20" height="3" rx="1" fill="#c9b08c"/>
+<path d="M53 80a7 7 0 0 1 14 0v26H53z" fill="#8a5a3c"/><path d="M53 80a7 7 0 0 1 7-7v33h-7z" fill="#a06a47"/><circle cx="64" cy="94" r="1.3" fill="#ffd36b"/>
+<path d="M50 106h20v-3H50z" fill="#c9b08c"/>
+<g fill="#fff" stroke="#e0d3bf" stroke-width=".8"><path d="M4 92h3v14H4zM10 92h3v14h-3zM16 92h3v14h-3z"/><rect x="2" y="96" width="19" height="2.4"/><rect x="2" y="101" width="19" height="2.4"/></g>
+<rect x="100" y="70" width="4" height="36" fill="#8a5a3c"/><circle cx="102" cy="62" r="13" fill="#4fae5c"/><circle cx="96" cy="66" r="8" fill="#3f9a4c"/><circle cx="107" cy="57" r="6" fill="#6cc479"/>
+<g><rect x="86" y="96" width="9" height="10" rx="1" fill="#4b4f59"/><rect x="85" y="94" width="11" height="3" rx="1" fill="#33363d"/><rect x="88" y="99" width="5" height="1.3" fill="#7d828c"/></g>
+</symbol>
  <symbol id="house" viewBox="0 0 24 24">
   <rect x="16" y="3" width="2.6" height="5" fill="#a9583f"/>
   <path d="M1.6 11.4 12 2.6l10.4 8.8-1.3 1.5L12 5.2l-9.1 7.7z" fill="#ff7a59"/>
@@ -382,7 +400,7 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 <header class="pad" id="top"><div class="wrap">
  <div class="top">
   <div><div class="date" id="today"></div><h1>Mój Domek</h1></div>
-  <div id="who" hidden></div><svg class="hico" aria-hidden="true"><use href="#house"/></svg>
+  <div id="who" hidden></div><svg class="hico" aria-hidden="true"><use href="#dom"/></svg>
  </div>
  <nav class="sumchips" id="sumChips" aria-label="Podsumowanie"></nav>
  <div id="warn" class="warn" hidden></div>
@@ -576,7 +594,7 @@ function widgets(ev){
   const pick=d=>state.terminy.filter(s=>occ(s,d,d).length);
   let day=TODAY,list=pick(TODAY);if(!list.length){day=TOMORROW;list=pick(TOMORROW)}
   const s0=list[0],c=s0?kc(s0.kind):'var(--hot)',bins=list.filter(s=>sym(s.kind)==='bin'),out=bins.length&&bins.every(s=>s.outOn===day);
-  $('hero').innerHTML=`<div class="w hero" style="--c:${c}"><svg class="big"><use href="#${s0?sym(s0.kind):'house'}"/></svg><div class="grow"><span class="lbl">${s0?(day===TODAY?'Dziś wywóz':'Jutro wywóz'):'Dziś i jutro'}</span><b>${s0?list.map(s=>esc(s.label||KINDS[s.kind]?.[0])).join(', '):'Brak wywozu'}</b><span class="t2">${s0?(bins.length?(day===TODAY?'Pojemnik powinien już stać przy drodze':'Wystaw pojemnik wieczorem'):nice(day)):state.terminy.length?'Nic do wystawienia':'Dodaj harmonogram wywozu poniżej'}</span>${bins.length?`<button class="out${out?' on':''}" data-out="${bins.map(s=>esc(s.id)).join(',')}" data-day="${day}">${out?'✓ Wystawione':'Oznacz: wystawione'}</button>`:''}</div></div>`;
+  $('hero').innerHTML=`<div class="w hero" style="--c:${c}"><svg class="big"><use href="#${s0?sym(s0.kind):'dom'}"/></svg><div class="grow"><span class="lbl">${s0?(day===TODAY?'Dziś wywóz':'Jutro wywóz'):'Dziś i jutro'}</span><b>${s0?list.map(s=>esc(s.label||KINDS[s.kind]?.[0])).join(', '):'Brak wywozu'}</b><span class="t2">${s0?(bins.length?(day===TODAY?'Pojemnik powinien już stać przy drodze':'Wystaw pojemnik wieczorem'):nice(day)):state.terminy.length?'Nic do wystawienia':'Dodaj harmonogram wywozu poniżej'}</span>${bins.length?`<button class="out${out?' on':''}" data-out="${bins.map(s=>esc(s.id)).join(',')}" data-day="${day}">${out?'✓ Wystawione':'Oznacz: wystawione'}</button>`:''}</div></div>`;
   // next collections (no bills)
   const nx=[];for(const s of state.terminy)for(const d of occ(s,TODAY,addDays(TODAY,90)))nx.push({d,s});
   nx.sort((a,b)=>a.d.localeCompare(b.d));
