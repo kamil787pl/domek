@@ -248,7 +248,7 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 .qa.fav{background:#fffaf0}
 @media(max-width:560px){.catsel{width:26px;max-width:26px;min-height:26px;height:26px;padding:0;border-radius:50%;color:transparent;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,#fff);appearance:none;-webkit-appearance:none;flex:none;margin:0 4px}.catsel option{color:var(--ink)}}
 .shop .row label span{overflow-wrap:anywhere}
-.shop .row{border-color:var(--edge)}
+.row{border-color:var(--edge)}
 .shint{font-size:12px;color:var(--soft);margin:2px 0 4px;font-weight:600}
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:var(--bg)}
 #login .form{width:min(380px,100%);background:var(--card)}
@@ -256,7 +256,23 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
 #who:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;align-self:center;background:#fff;border:1px solid var(--edge,#e4dff0);border-radius:999px;padding:4px 4px 4px 4px;box-shadow:0 1px 2px #1f1b2e0f}
 #who .av{width:36px;height:36px;border-radius:50%;display:block;overflow:hidden;flex:none}#who .av svg{width:100%;height:100%;display:block}
 #who .nm{display:grid;line-height:1.1;font-weight:900;font-size:14px;padding-right:2px}#who small{font-size:11px;font-weight:700;color:var(--soft)}
-#who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}#who .bell.on{color:#fff;background:var(--hot);border-color:var(--hot)}
+#who .lo{min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--soft)}#who .lo svg{width:17px;height:17px}#who{cursor:pointer;padding-right:10px!important}#who:hover{border-color:color-mix(in srgb,var(--hot) 45%,var(--edge,#e4dff0))}#who .chev{width:16px;height:16px;color:var(--soft)}
+@media(max-width:380px){#who .nm{display:none}}
+#who.pon .av{box-shadow:0 0 0 2px #fff,0 0 0 4px #34c759}
+#profil{position:fixed;inset:0;z-index:70;background:#1f1b2e66;display:grid;place-items:center;padding:16px}
+#profil[hidden]{display:none}
+#profil .sheet{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:18px;display:grid;gap:12px;box-shadow:0 20px 60px -20px #0006}
+@media(max-width:700px){#profil{place-items:end center;padding:0}#profil .sheet{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+#profil .ph{display:flex;align-items:center;gap:12px}#profil .ph>div{flex:1;display:grid}#profil .ph b{font-size:20px}#profil small{color:var(--soft);font-weight:700;font-size:12px}
+#profil .av.big{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none}#profil .av.big svg{width:100%;height:100%;display:block}
+#profil h3{margin:6px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+#profil .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--edge,#e4dff0);border-radius:14px}
+#profil .prow>span{display:grid}#profil .prow select{width:auto}
+#profil .ptypes{display:grid;gap:2px;border:1px solid var(--edge,#e4dff0);border-radius:14px;padding:6px 12px}
+#profil .ptypes label{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:700;cursor:pointer}
+#profil .ptypes input{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
+#profil .pnote{margin:0;font-size:13px;color:var(--soft);font-weight:600}
+#profil .pout{color:var(--bad)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#2d2a32;color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px -10px #0008}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
 </style>
@@ -797,20 +813,49 @@ const avatar=nm=>ill(nm.toLowerCase()==='ania'?'ania':'kamil');
 const FN=SB_URL+'/functions/v1/domek-push';
 const toast=t=>{let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.append(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,7000)};
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
-// push: bell in the user chip; iPhone needs the app opened from the home screen first
-async function pushInit(sb,session,bell){
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)){bell.onclick=()=>toast(/iPhone|iPad/.test(navigator.userAgent)?'Na iPhonie: w Safari kliknij Udostępnij, potem „Do ekranu początkowego”. Otwórz Domek z ikony i kliknij dzwonek.':'Ta przeglądarka nie obsługuje powiadomień.');return}
-  const reg=await navigator.serviceWorker.register('sw.js').catch(()=>null);if(!reg){bell.onclick=()=>toast('Powiadomienia działają tylko na stronie kamil787pl.github.io/domek.');return}
-  let sub=await reg.pushManager.getSubscription();bell.classList.toggle('on',!!sub);
+// profile sheet (click the avatar chip): push on this device, reminder hour, reminder types, test, logout
+const TYPES=[['wywozy','Wywozy śmieci'],['szambo','Wywóz szamba'],['rachunki','Rachunki do zapłaty'],['wydarzenia','Wydarzenia z kalendarza']];
+async function profileInit(sb,session,nm){
+  const email=session.user.email.toLowerCase();
+  const el=document.createElement('div');el.id='profil';el.hidden=true;el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Profil">
+   <div class="ph"><span class="av big">${avatar(nm)}</span><div><b>${nm}</b><small>Twój profil</small></div><button type="button" class="x" id="pClose" aria-label="Zamknij">✕</button></div>
+   <h3>Powiadomienia</h3>
+   <div class="prow"><span><b>Na tym urządzeniu</b><small id="pState">sprawdzam…</small></span><button type="button" id="pPush" class="pri">Włącz</button></div>
+   <label class="prow"><span><b>Godzina przypomnienia</b><small>dzień przed terminem</small></span><select id="pHour">${Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}">${h}:00</option>`).join('')}</select></label>
+   <div class="ptypes">${TYPES.map(([k,l])=>`<label><input type="checkbox" data-ptype="${k}" checked><span>${l}</span></label>`).join('')}</div>
+   <button type="button" id="pTest">Wyślij próbne powiadomienie</button>
+   <p class="pnote" id="pIos" hidden>Na iPhonie powiadomienia działają po dodaniu Domku do ekranu początkowego: w Safari Udostępnij → „Do ekranu początkowego”, potem otwórz Domek z ikony.</p>
+   <button type="button" id="pOut" class="pout">Wyloguj</button></div>`;
+  document.body.append(el);
+  const open=()=>{el.hidden=false},close=()=>{el.hidden=true};
+  $('who').onclick=open;$('who').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+  $('pClose').onclick=close;el.onclick=e=>{if(e.target===el)close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  $('pOut').onclick=()=>sb.auth.signOut().then(()=>location.reload());
+  // prefs (shared across this person's devices)
+  let prefs={hour:18,types:{wywozy:true,szambo:true,rachunki:true,wydarzenia:true}};
+  const {data:pr}=await sb.from('domek_prefs').select('hour,types').eq('email',email).maybeSingle();if(pr)prefs={...prefs,...pr};
+  $('pHour').value=prefs.hour;el.querySelectorAll('[data-ptype]').forEach(c=>c.checked=prefs.types[c.dataset.ptype]!==false);
+  const save=async()=>{prefs.hour=+$('pHour').value;prefs.types=Object.fromEntries([...el.querySelectorAll('[data-ptype]')].map(c=>[c.dataset.ptype,c.checked]));
+    const{error}=await sb.from('domek_prefs').upsert({email,hour:prefs.hour,types:prefs.types});toast(error?'Nie udało się zapisać: '+error.message:'Zapisano.')};
+  $('pHour').onchange=save;el.querySelectorAll('[data-ptype]').forEach(c=>c.onchange=save);
   const call=action=>fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action})}).then(r=>r.json());
-  bell.onclick=async()=>{
-    if(sub){await sb.from('domek_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();sub=null;bell.classList.remove('on');return toast('Powiadomienia wyłączone na tym urządzeniu.')}
+  const ios=/iPhone|iPad/.test(navigator.userAgent);
+  const state=t=>{$('pState').textContent=t};
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){$('pIos').hidden=!ios;state(ios?'najpierw dodaj Domek do ekranu początkowego':'ta przeglądarka nie obsługuje powiadomień');$('pPush').disabled=true;$('pTest').disabled=true;return}
+  const reg=await navigator.serviceWorker.register('sw.js').catch(()=>null);
+  if(!reg){state('niedostępne w tym widoku');$('pPush').disabled=true;$('pTest').disabled=true;return}
+  let sub=await reg.pushManager.getSubscription();
+  const show=()=>{state(sub?'włączone':'wyłączone');$('pPush').textContent=sub?'Wyłącz':'Włącz';$('pPush').classList.toggle('pri',!sub);$('pTest').disabled=!sub;$('who').classList.toggle('pon',!!sub)};show();
+  $('pPush').onclick=async()=>{
+    if(sub){await sb.from('domek_push').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe();sub=null;show();return toast('Powiadomienia wyłączone na tym urządzeniu.')}
     if(await Notification.requestPermission()!=='granted')return toast('Bez zgody na powiadomienia nie da się ich włączyć. Zmień to w ustawieniach przeglądarki.');
     try{const {key}=await fetch(FN+'?action=key',{headers:{Authorization:'Bearer '+session.access_token}}).then(r=>r.json());
       sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
       const {error}=await sb.from('domek_push').upsert({endpoint:sub.endpoint,sub:sub.toJSON()});if(error)throw error;
-      bell.classList.add('on');const r=await call('test');toast(r.sent?'Powiadomienia włączone. Przyszło próbne, a codziennie o 18:00 dostaniesz przypomnienie, jeśli jutro coś jest.':'Włączone, ale próbne powiadomienie nie doszło.')}
+      if(!pr)await sb.from('domek_prefs').upsert({email,hour:prefs.hour,types:prefs.types});
+      show();const r=await call('test');toast(r.sent?'Włączone. Przyszło próbne powiadomienie.':'Włączone, ale próbne powiadomienie nie doszło.')}
     catch(e){toast('Nie udało się włączyć powiadomień: '+(e.message||e))}};
+  $('pTest').onclick=async()=>{const r=await call('test');toast(r.sent?'Wysłane, sprawdź telefon.':'Nie udało się wysłać.')};
 }
 const showErr=t=>{$('warn').hidden=false;$('warn').textContent=t};
 // same shape as the artifact db, so add/upd/del stay unchanged; rows: domek_docs(id, coll, data jsonb)
@@ -837,9 +882,9 @@ if(!window.supabase)fallback();else{
     const{data:m}=await sb.from('domek_members').select('email');
     if(!m?.length){$('login').hidden=false;$('lMsg').textContent='Konto '+who(session.user.email)+' nie ma jeszcze dostępu do Domku. Poproś o dodanie.';await sb.auth.signOut();return}
     $('login').hidden=true;$('who').hidden=false;const nm=who(session.user.email);
-    $('who').innerHTML=`<span class="av" aria-hidden="true">${avatar(nm)}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><button type="button" class="lo bell" title="Powiadomienia" aria-label="Powiadomienia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9M10 20a2 2 0 0 0 4 0"/></svg></button><button type="button" class="lo" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
-    $('who').querySelector('.lo:not(.bell)').onclick=()=>sb.auth.signOut().then(()=>location.reload());
-    pushInit(sb,session,$('who').querySelector('.bell'));
+    $('who').innerHTML=`<span class="av" aria-hidden="true">${avatar(nm)}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`;
+    $('who').setAttribute('role','button');$('who').tabIndex=0;$('who').title='Profil i powiadomienia';
+    profileInit(sb,session,nm);
     if(db)return;db=sbDb(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
   sb.auth.getSession().then(({data})=>start(data.session));
