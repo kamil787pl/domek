@@ -976,7 +976,7 @@ function sbDb(sb){
 }
 $('ics').hidden=false;$('ics').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='domek.ics';a.click()};
 if(!window.supabase)fallback();else{
-  const sb=supabase.createClient(SB_URL,SB_KEY);
+  const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'domek-auth'}}); // own session key: Licznik siłowni on the same origin uses the default sb-<ref>-auth-token
   const start=async session=>{
     if(!session){$('login').hidden=false;return}
     const{data:m}=await sb.from('domek_members').select('email');
