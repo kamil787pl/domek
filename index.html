@@ -928,7 +928,7 @@ async function profileInit(sb,session,nm){
   const open=()=>{el.hidden=false},close=()=>{el.hidden=true};
   $('who').onclick=open;$('who').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   $('pClose').onclick=close;el.onclick=e=>{if(e.target===el)close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  $('pOut').onclick=()=>sb.auth.signOut().then(()=>location.reload());
+  $('pOut').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>location.reload());
   try{$('pXmas').value=localStorage.getItem('domek-xmas')||''}catch{}
   $('pXmas').onchange=()=>window.domekXmas?.($('pXmas').value);
   // prefs (shared across this person's devices)
@@ -980,7 +980,7 @@ if(!window.supabase)fallback();else{
   const start=async session=>{
     if(!session){$('login').hidden=false;return}
     const{data:m}=await sb.from('domek_members').select('email');
-    if(!m?.length){$('login').hidden=false;$('lMsg').textContent='Konto '+who(session.user.email)+' nie ma jeszcze dostępu do Domku. Poproś o dodanie.';await sb.auth.signOut();return}
+    if(!m?.length){$('login').hidden=false;$('lMsg').textContent='Konto '+who(session.user.email)+' nie ma jeszcze dostępu do Domku. Poproś o dodanie.';await sb.auth.signOut({scope:'local'});return}
     $('login').hidden=true;$('who').hidden=false;const nm=who(session.user.email);
     $('who').innerHTML=`<span class="av" aria-hidden="true">${avatar(nm)}</span><span class="nm"><small>Zalogowano</small>${nm.replace(/[<&]/g,'')}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`;
     $('who').setAttribute('role','button');$('who').tabIndex=0;$('who').title='Profil i powiadomienia';
