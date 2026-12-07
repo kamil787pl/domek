@@ -291,6 +291,46 @@ html.xmas{--xs:inline}
 #profil .pout{color:var(--bad)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#2d2a32;color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px -10px #0008}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
+
+/* 2026-12-07 look pass: white hero, list with icons, compact sub-page header, labelled tablet calendar, bills with undo */
+.hero{display:block;padding:18px;background:#fff;border:1px solid var(--edge,#e4dff0)}
+.hero .hrow{display:flex;gap:14px;align-items:center}
+.hero .hic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.hero .hic .big{width:64px;height:64px}
+.hero .hday{display:inline-block;background:var(--hot);color:#fff;font-weight:900;font-size:14px;border-radius:99px;padding:3px 12px}
+.hero b{margin-top:6px}
+.hero .t2{display:block}
+.hero button.out:not(.x):not(.nrow):not(.tile):not(.cd){display:block;width:100%;margin-top:14px;min-height:50px;font-size:17px;font-weight:900;border-radius:16px;background:var(--hot);border-color:var(--hot);color:#fff}
+.hero button.out.on:not(.x):not(.nrow):not(.tile):not(.cd){background:#dcf5e5;border-color:#a7e3bf;color:#14532d}
+.hero .hnext{margin:10px 0 0;font-weight:800;font-size:14px;color:var(--soft)}.hero .hnext b{display:inline;font-size:14px;color:var(--ink);margin:0}
+.ugrp{font-size:13px;font-weight:900;color:var(--soft);margin:12px 0 2px}.ugrp:first-child{margin-top:0}
+.urow{padding:8px 0}.urow .ic{width:44px;height:44px}.urow .meta{display:block}
+.when2.bad{background:var(--bad);color:#fff}
+html.sub header{padding-top:12px}
+html.sub h1{font-size:28px}
+html.sub .date{font-size:13px}html.sub .xmsg{display:inline}html.sub .xdot{display:inline}
+html.sub .hico{width:40px;height:40px}
+html.sub #rach>h2,html.sub #przep>h2{display:none}
+html.sub #zak>h2{font-size:0;margin:-4px 0 6px;min-height:0}html.sub #zak>h2 .hi{display:none}#zak>h2 small{font-size:15px}
+.cl{display:none}
+@media(min-width:600px){
+ #mcal .cd{min-height:100px;align-items:stretch;padding:6px 5px}
+ #mcal .cd>span:first-child{text-align:center}
+ #mcal .ce{display:none}
+ #mcal .cl{display:grid;gap:3px;margin-top:4px}
+ #mcal .cl i{font-style:normal;font-size:12px;font-weight:800;line-height:1.25;padding:2px 5px;border-radius:6px;background:color-mix(in srgb,var(--c,#888) 16%,#fff);color:color-mix(in srgb,var(--c,#666) 72%,#000);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;text-align:left}
+ #mcal .cd.now .cl i{background:#fff}
+}
+@media(min-width:760px) and (max-width:1099px){.calg{grid-template-columns:minmax(0,1fr)}}
+.brow .grow{cursor:pointer}
+#billList .row.brow{flex-wrap:nowrap}#billList .brow .grow{flex-basis:auto}#billList .brow .amt{flex:none}
+button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:46px;height:46px;min-height:0;border-radius:50%;padding:0;font-size:20px;flex:none}
+.bhint{margin:8px 0 0}
+button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;min-height:48px;font-weight:900}
+.bdel{color:var(--bad)}
+#undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:61;background:#2d2a32;color:#fff;padding:8px 8px 8px 16px;border-radius:16px;font-weight:800;font-size:15px;width:min(92vw,480px);display:flex;align-items:center;gap:12px;justify-content:space-between;box-shadow:0 10px 30px -10px #0008}
+#undo button,#undo button:not(.x){background:none;border:0;color:#c4b5fd;font-weight:900;min-height:44px;padding:0 12px}
+@media(min-width:701px){#undo{bottom:24px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -518,13 +558,15 @@ html.xmas{--xs:inline}
   <h2><span class="hi" style="--c:var(--k-rachunek)"><svg><use href="#wallet"/></svg></span>Rachunki</h2>
   <div class="sum"><span class="t2">Razem do zapłaty</span><strong id="billSum">0 zł</strong></div>
   <div id="billList"></div>
-  <p class="note">Dodaj rachunek</p>
-  <form class="add" id="bForm">
+  <p class="note bhint">Kliknij rachunek, żeby go zmienić lub usunąć.</p>
+  <button type="button" id="bOpen" class="bopen">+ Dodaj rachunek</button>
+  <p class="note" id="bNote" hidden>Dodaj rachunek</p>
+  <form class="add" id="bForm" hidden><input type="hidden" id="bId">
     <input type="text" id="bName" placeholder="Np. prąd, woda, internet" required aria-label="Nazwa rachunku">
     <input type="number" id="bAmt" placeholder="Kwota zł" step="0.01" min="0" style="width:8em" aria-label="Kwota">
     <input type="date" id="bDue" required aria-label="Termin płatności">
     <label class="meta" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="bMonthly" style="width:22px;height:22px;min-height:0"> co miesiąc</label>
-    <button class="pri">Dodaj</button>
+    <button class="pri" id="bSave">Dodaj</button><button type="button" id="bCancel">Anuluj</button><button type="button" class="x bdel" id="bDel" hidden>Usuń rachunek</button>
    </form>
   <details id="paidBox" hidden><summary>Ostatnio zapłacone</summary><div id="paidList"></div></details>
  </section></div>
@@ -575,6 +617,9 @@ const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const TODAY=ymd(new Date()),TOMORROW=addDays(TODAY,1);
 const zl=n=>n.toLocaleString('pl-PL',{style:'currency',currency:'PLN'});
 const nice=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]};
+const MON_S=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const sd=s=>{const d=parse(s);return DAYS[d.getDay()]+' '+d.getDate()+' '+MON_S[d.getMonth()]};
+const inDays=n=>n<0?'po terminie':n===0?'dziś':n===1?'jutro':n<14?'za '+n+' dni':'za '+Math.round(n/7)+' tyg.';
 const rel=s=>{const n=diff(TODAY,s);return n<0?'po terminie':n===0?'dziś':n===1?'jutro':n<7?DAYS_L[parse(s).getDay()]:nice(s)};
 const icon=(k,c)=>`<svg style="color:var(--k-${c})" aria-hidden="true"><use href="#${KINDS[k]?.[1]||k}"/></svg>`;
 
@@ -614,7 +659,7 @@ const safe=p=>Promise.resolve(p).catch(e=>{$('warn').hidden=false;$('warn').text
 function events(from,to){
   const ev=[];
   for(const s of state.terminy)for(const d of occ(s,from,to))ev.push({d,k:s.kind,c:s.kind,t:s.label||KINDS[s.kind]?.[0]||'Termin'});
-  for(const b of state.rachunki)if(!b.paid&&b.due<=to)ev.push({d:b.due<from?from:b.due,late:b.due<TODAY,k:'bill',c:'rachunek',n:b.name,t:'Rachunek: '+b.name+(b.amount?' ('+zl(b.amount)+')':'')});
+  for(const b of state.rachunki)if(!b.paid&&b.due<=to)ev.push({d:b.due<from?from:b.due,late:b.due<TODAY,k:'bill',c:'rachunek',n:b.name,amt:+b.amount||0,due:b.due,t:'Rachunek: '+b.name+(b.amount?' ('+zl(b.amount)+')':'')});
   for(const e of state.wydarzenia)for(const d of occ(asSched(e),from,to))ev.push({d,k:e.type,c:ETYPES[e.type]?e.type:'wydarzenie',t:evTitle(e)});
   return ev.sort((a,b)=>a.d.localeCompare(b.d));
 }
@@ -644,11 +689,13 @@ function widgets(ev){
   const pick=d=>state.terminy.filter(s=>occ(s,d,d).length);
   let day=TODAY,list=pick(TODAY);if(!list.length){day=TOMORROW;list=pick(TOMORROW)}
   const s0=list[0],c=s0?kc(s0.kind):'var(--hot)',bins=list.filter(s=>sym(s.kind)==='bin'),out=bins.length&&bins.every(s=>s.outOn===day);
-  $('hero').innerHTML=`<div class="w hero" style="--c:${c}"><svg class="big"><use href="#${s0?sym(s0.kind):'dom'}"/></svg><div class="grow"><span class="lbl">${s0?(day===TODAY?'Dziś wywóz':'Jutro wywóz'):'Dziś i jutro'}</span><b>${s0?list.map(s=>esc(s.label||KINDS[s.kind]?.[0])).join(', '):'Brak wywozu'}</b><span class="t2">${s0?(bins.length?(day===TODAY?'Pojemnik powinien już stać przy drodze':'Wystaw pojemnik wieczorem'):nice(day)):state.terminy.length?'Nic do wystawienia':'Dodaj harmonogram wywozu poniżej'}</span>${bins.length?`<button class="out${out?' on':''}" data-out="${bins.map(s=>esc(s.id)).join(',')}" data-day="${day}">${out?'✓ Wystawione':'Oznacz: wystawione'}</button>`:''}</div></div>`;
+  const ids=new Set(list.map(s=>s.id)),then=[];for(const s of state.terminy)for(const d of occ(s,addDays(day,1),addDays(day,90)))if(!ids.has(s.id)||d>day){then.push({d,s});break}
+  then.sort((a,b)=>a.d.localeCompare(b.d));const th=then[0];
+  $('hero').innerHTML=`<div class="w hero" style="--c:${c}"><div class="hrow"><span class="hic"><svg class="big"><use href="#${s0?sym(s0.kind):'dom'}"/></svg></span><div class="grow"><span class="hday">${s0?(day===TODAY?'Dziś':'Jutro')+' · '+DAYS_L[parse(day).getDay()]+' '+nice(day):'Dziś i jutro'}</span><b>${s0?list.map(s=>esc(s.label||KINDS[s.kind]?.[0])).join(', '):'Brak wywozu'}</b><span class="t2">${s0?(bins.length?(day===TODAY?'Pojemnik powinien już stać przy drodze':'wystaw pojemnik dziś wieczorem'):nice(day)):state.terminy.length?'Nic do wystawienia':'Dodaj harmonogram wywozu poniżej'}</span></div></div>${bins.length?`<button class="out${out?' on':''}" data-out="${bins.map(s=>esc(s.id)).join(',')}" data-day="${day}">${out?'✓ Wystawione (cofnij)':'Oznacz: wystawione'}</button>`:''}${th?`<p class="hnext">Potem: <b>${esc(th.s.label||KINDS[th.s.kind]?.[0])}</b> · ${sd(th.d)}</p>`:''}</div>`;
   // next collections (no bills)
   const nx=[];for(const s of state.terminy)for(const d of occ(s,TODAY,addDays(TODAY,90)))nx.push({d,s});
   nx.sort((a,b)=>a.d.localeCompare(b.d));
-  $('nextList').innerHTML=nx.length?nx.slice(0,6).map(({d,s})=>{const n=diff(TODAY,d);return `<button class="nrow" data-edit="${esc(s.id)}" style="--c:${kc(s.kind)}"><svg class="ni"><use href="#${sym(s.kind)}"/></svg><span class="grow"><b>${esc(s.label||KINDS[s.kind]?.[0])}</b><span class="meta">${DAYS_L[parse(d).getDay()]}, ${nice(d)}${n===1&&sym(s.kind)==='bin'?' · wystaw wieczorem':''}</span></span><span class="when2 ${n<2?'hot':''}">${n===0?'dziś':n===1?'jutro':'za '+n+' dni'}</span></button>`}).join(''):'<p class="empty">Brak zaplanowanych wywozów. Dodaj harmonogram poniżej.</p>';
+  $('nextList').innerHTML=nx.length?nx.slice(0,6).map(({d,s})=>{const n=diff(TODAY,d);return `<button class="nrow" data-edit="${esc(s.id)}" style="--c:${kc(s.kind)}"><svg class="ni"><use href="#${sym(s.kind)}"/></svg><span class="grow"><b>${esc(s.label||KINDS[s.kind]?.[0])}</b><span class="meta">${sd(d)}${n===1&&sym(s.kind)==='bin'?' · wystaw wieczorem':''}</span></span><span class="when2 ${n<2?'hot':''}">${inDays(n)}</span></button>`}).join(''):'<p class="empty">Brak zaplanowanych wywozów. Dodaj harmonogram poniżej.</p>';
   // septic tank
   const sz=state.terminy.find(s=>s.kind==='szambo');
   if(sz){const nd=occ(sz,TODAY,addDays(TODAY,800))[0],n=nd?diff(TODAY,nd):null,f=fillOf(sz),last=sz.doneOn||occ(sz,addDays(TODAY,-800),addDays(TODAY,-1)).pop();
@@ -691,12 +738,14 @@ function render(){
     strip+=`<div class="cell${i===0?' now':''}" title="${list.map(e=>esc(e.t)).join(', ')}"><span class="dn">${i===0?'dziś':DAYS[dt.getDay()]}</span><span class="dd">${dt.getDate()}</span>${list.slice(0,2).map(e=>`<svg style="color:${i===0?'#fff':'var(--k-'+e.c+')'}"><use href="#${e.k==='bill'?'bill':sym(e.k)}"/></svg>`).join('')}${list.length>2?`<span class="dn">+${list.length-2}</span>`:''}</div>`}
   $('strip').innerHTML=strip;
   const up=ev.filter(e=>e.d>TOMORROW||e.late).slice(0,12);
-  $('upList').innerHTML=up.length?up.map(e=>`<div class="row"><span class="when ${e.late?'bad':diff(TODAY,e.d)<3?'hot':''}">${rel(e.late?'0000-01-01':e.d)}</span><span class="sw" style="--c:var(--k-${e.c})"></span><span class="grow">${esc(e.t)}</span><span class="meta">${e.late||rel(e.d)===nice(e.d)?'':nice(e.d)}</span></div>`).join(''):`<p class="empty">${state.terminy.length?'Brak terminów w najbliższych 6 tygodniach.':'Dodaj harmonogramy wywozu, a terminy pojawią się tutaj.'}</p>`;
+  const wEnd=addDays(TODAY,(7-d0.getDay())%7),grp=e=>e.late?'Po terminie':e.d<=wEnd?'Ten tydzień':e.d<=addDays(wEnd,7)?'Przyszły tydzień':'Później';let lastG='';
+  $('upList').innerHTML=up.length?up.map(e=>{const g=grp(e),n=diff(TODAY,e.late?e.due:e.d),h=g!==lastG?`<div class="ugrp">${g}</div>`:'';lastG=g;
+    return h+`<div class="row urow" style="--c:var(--k-${e.c})"><svg class="ic"><use href="#${e.k==='bill'?'bill':sym(e.k)}"/></svg><span class="grow"><b>${esc(e.k==='bill'?'Rachunek: '+e.n:e.t)}</b><span class="meta">${sd(e.late?e.due:e.d)}${e.amt?' · '+zl(e.amt):''}</span></span><span class="when2 ${e.late?'bad':n<3?'hot':''}">${e.late?(-n)+' dni po terminie':inDays(n)}</span></div>`}).join(''):`<p class="empty">${state.terminy.length?'Brak terminów w najbliższych 6 tygodniach.':'Dodaj harmonogramy wywozu, a terminy pojawią się tutaj.'}</p>`;
   $('schedList').innerHTML=state.terminy.length?state.terminy.map(s=>{const nx=occ(s,TODAY,addDays(TODAY,800))[0],n=nx?diff(TODAY,nx):null,f=s.kind==='szambo'?fillOf(s):null;
     return `<button class="tile" style="--c:${kc(s.kind)}" data-edit="${esc(s.id)}"><svg><use href="#${sym(s.kind)}"/></svg>${esc(s.label||KINDS[s.kind]?.[0])}<b class="${n!==null&&n<2?'hot':''}">${nx?(n<2?rel(nx):n<7?'za '+n+' dni':nice(nx)):'brak terminu'}</b>${f!==null?`<span class="fill"><i style="width:${Math.round(f*100)}%"></i></span><span class="mini">zapełnienie ok. ${Math.round(f*100)}%</span>`:''}</button>`}).join(''):'<p class="empty">Nie masz jeszcze harmonogramu. Wybierz rodzaj poniżej.</p>';
   const unpaid=state.rachunki.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due));
   $('billSum').textContent=zl(unpaid.reduce((s,b)=>s+(+b.amount||0),0));
-  $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="ok" data-pay="${esc(b.id)}" aria-label="Zapłacone">Zapłacone</button><button class="x" data-bdel="${esc(b.id)}" aria-label="Usuń">✕</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
+  $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row brow"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow" data-bedit="${esc(b.id)}" role="button" tabindex="0" title="Zmień lub usuń"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="pri paybtn" data-pay="${esc(b.id)}" aria-label="Zapłacone: ${esc(b.name)}" title="Zapłacone">✓</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
   const paid=state.rachunki.filter(b=>b.paid).sort((a,b)=>(b.paidOn||'').localeCompare(a.paidOn||''));
   $('paidBox').hidden=!paid.length;
   $('paidList').innerHTML=paid.slice(0,10).map(b=>`<div class="row"><span class="grow">${esc(b.name)} <span class="meta">${b.paidOn?'zapłacono '+nice(b.paidOn):''}</span></span><span class="amt">${b.amount?zl(+b.amount):''}</span><button class="x" data-unpay="${esc(b.id)}">Cofnij</button><button class="x" data-bdel="${esc(b.id)}" aria-label="Usuń">✕</button></div>`).join('');
@@ -740,12 +789,21 @@ $('sForm').onsubmit=e=>{e.preventDefault();
   const id=$('sId').value;safe(id?upd('terminy',id,s):add('terminy',{...s,created:Date.now()}));$('sForm').hidden=true};
 $('sDates').oninput=()=>$('sDates').setCustomValidity('');
 
-$('bForm').onsubmit=e=>{e.preventDefault();safe(add('rachunki',{name:$('bName').value.trim(),amount:$('bAmt').value?+$('bAmt').value:null,due:$('bDue').value,monthly:$('bMonthly').checked,paid:false}));$('bForm').reset();$('bDue').value=TODAY};
+const bForm=(b,show)=>{$('bForm').reset();$('bId').value=b?.id||'';$('bName').value=b?.name||'';$('bAmt').value=b?.amount??'';$('bDue').value=b?.due||TODAY;$('bMonthly').checked=!!b?.monthly;
+  $('bForm').hidden=$('bNote').hidden=!show;$('bOpen').hidden=show;$('bDel').hidden=!b;$('bNote').textContent=b?'Zmień rachunek':'Dodaj rachunek';$('bSave').textContent=b?'Zapisz':'Dodaj';if(show)$('bName').focus()};
+$('bOpen').onclick=()=>bForm(null,true);$('bCancel').onclick=()=>bForm(null,false);
+$('bDel').onclick=()=>{const x=state.rachunki.find(b=>b.id===$('bId').value);bForm(null,false);if(x){safe(del('rachunki',x.id));undo('Usunięto: '+x.name,()=>safe(add('rachunki',noId(x))))}};
+$('bForm').onsubmit=e=>{e.preventDefault();const id=$('bId').value,data={name:$('bName').value.trim(),amount:$('bAmt').value?+$('bAmt').value:null,due:$('bDue').value,monthly:$('bMonthly').checked};
+  safe(id?upd('rachunki',id,data):add('rachunki',{...data,paid:false}));bForm(null,false)};
+// short "Cofnij" bar after pay/delete, so a mis-tap costs nothing
+const noId=({id,...r})=>r;
+function undo(msg,fn){let el=$('undo');if(!el){el=document.createElement('div');el.id='undo';el.setAttribute('role','status');document.body.append(el)}
+  el.innerHTML=`<span>${esc(msg)}</span><button type="button">Cofnij</button>`;el.hidden=false;el.querySelector('button').onclick=()=>{el.hidden=true;fn()};clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
 $('pForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(n)safe(add('zakupy',{name:n,done:false,t:Date.now(),cat:guessCat(n)}));$('pName').value='';$('pName').focus()};
 $('clearDone').onclick=()=>state.zakupy.filter(p=>p.done).forEach(p=>safe(del('zakupy',p.id)));
 $('bDue').value=TODAY;
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data-etype],[data-evedit],[data-new],[data-edit],[data-quick],[data-out],[data-done],[data-pay],[data-unpay],[data-bdel],[data-pdel],[data-plow],[data-pfav]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data-etype],[data-evedit],[data-new],[data-edit],[data-quick],[data-out],[data-done],[data-pay],[data-unpay],[data-bdel],[data-bedit],[data-pdel],[data-plow],[data-pfav]');if(!b)return;const d=b.dataset;
   if(d.cal){calSel=d.cal;cal()}
   else if(d.etype){eType=d.etype;drawTypes();if(!$('eTitle').value)$('eTitle').placeholder=ETYPES[eType][0]}
   else if(d.evedit)openEv(state.wydarzenia.find(x=>x.id===d.evedit)||{})
@@ -754,14 +812,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cal],[data
   else if(d.edit)openForm(state.terminy.find(s=>s.id===d.edit));
   else if(d.out){const on=b.classList.contains('on');d.out.split(',').forEach(id=>safe(upd('terminy',id,{outOn:on?'':d.day})))}
   else if(d.done)safe(upd('terminy',d.done,{start:TODAY,doneOn:TODAY}));
-  else if(d.pay){const x=state.rachunki.find(b=>b.id===d.pay);safe(x.monthly?upd('rachunki',x.id,{due:addMonths(x.due,1)}):upd('rachunki',x.id,{paid:true,paidOn:TODAY}))}
+  else if(d.pay){const x=state.rachunki.find(b=>b.id===d.pay),prev={due:x.due,paid:!!x.paid,paidOn:x.paidOn||''};safe(x.monthly?upd('rachunki',x.id,{due:addMonths(x.due,1)}):upd('rachunki',x.id,{paid:true,paidOn:TODAY}));undo('Zapłacono: '+x.name,()=>safe(upd('rachunki',x.id,prev)))}
+  else if(d.bedit){bForm(state.rachunki.find(b=>b.id===d.bedit),true);$('bForm').scrollIntoView({block:'center',behavior:'smooth'})}
   else if(d.unpay)safe(upd('rachunki',d.unpay,{paid:false}));
-  else if(d.bdel)safe(del('rachunki',d.bdel));
-  else if(d.pdel)safe(del('zakupy',d.pdel));
+  else if(d.bdel){const x=state.rachunki.find(b=>b.id===d.bdel);safe(del('rachunki',d.bdel));if(x)undo('Usunięto: '+x.name,()=>safe(add('rachunki',noId(x))))}
+  else if(d.pdel){const x=state.zakupy.find(p=>p.id===d.pdel);safe(del('zakupy',d.pdel));if(x)undo('Usunięto: '+x.name,()=>safe(add('zakupy',noId(x))))}
   else if(d.plow){const x=state.zakupy.find(p=>p.id===d.plow);safe(upd('zakupy',d.plow,{low:!x.low}))}
   else if(d.pfav){const f=state.ulubione.find(x=>x.name.toLowerCase()===d.pfav.toLowerCase());const it=state.zakupy.find(p=>p.name===d.pfav);
     safe(f?del('ulubione',f.id):add('ulubione',{name:d.pfav,cat:it?catOf(it)[0]:guessCat(d.pfav)}))}
 });
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-bedit]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
 document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.tick)safe(upd('zakupy',d.tick,{done:e.target.checked}));else if(d.pcat)safe(upd('zakupy',d.pcat,{cat:e.target.value}))});
 
 // Calendar export: all-day events with an alarm at 18:00 the evening before.
@@ -784,7 +844,7 @@ const calM=new Date();calM.setDate(1);let calSel=TODAY;
 function evMap(first,last){
   const m={},push=(d,o)=>(m[d]=m[d]||[]).push(o);
   for(const s of state.terminy)for(const d of occ(s,first,last))push(d,{t:s.label||KINDS[s.kind]?.[0]||'Termin',sym:sym(s.kind),c:kc(s.kind),edit:s.id});
-  for(const b of state.rachunki)if(!b.paid&&b.due>=first&&b.due<=last){const[i,c]=cat(b.name);push(b.due,{t:'Rachunek: '+b.name+(b.amount?' · '+zl(+b.amount):''),sym:i,c,pay:b.id})}
+  for(const b of state.rachunki)if(!b.paid&&b.due>=first&&b.due<=last){const[i,c]=cat(b.name);push(b.due,{t:'Rachunek: '+b.name+(b.amount?' · '+zl(+b.amount):''),s:b.name+(b.amount?' '+Math.round(+b.amount)+' zł':''),sym:i,c,pay:b.id})}
   for(const e of state.wydarzenia)for(const d of occ(asSched(e),first,last))push(d,{t:evTitle(e),note:e.note,sym:sym(e.type),c:'var(--k-'+(ETYPES[e.type]?e.type:'wydarzenie')+')',ev:e.id,time:e.time||''});
   for(const k in m)m[k].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   return m;
@@ -794,7 +854,7 @@ function cal(){
   $('calTitle').textContent=MON_N[mo]+' '+y;
   let h=['pn','wt','śr','cz','pt','sb','nd'].map(d=>`<div class="ch">${d}</div>`).join('')+'<div></div>'.repeat((new Date(y,mo,1).getDay()+6)%7);
   for(let d=1;d<=+last.slice(8);d++){const ds=first.slice(0,8)+pad(d),e=evs[ds]||[];
-    h+=`<button class="cd${ds===TODAY?' now':''}${ds===calSel?' sel':''}${ds<TODAY?' past':''}" data-cal="${ds}" aria-label="${d} ${MON[mo]}${e.length?', '+e.length+' terminy':''}"><span>${d}</span><span class="ce">${e.slice(0,3).map(x=>`<svg style="color:${x.c}"><use href="#${x.sym}"/></svg>`).join('')}</span></button>`}
+    h+=`<button class="cd${ds===TODAY?' now':''}${ds===calSel?' sel':''}${ds<TODAY?' past':''}" data-cal="${ds}" aria-label="${d} ${MON[mo]}${e.length?', '+e.length+' terminy':''}"><span>${d}</span><span class="ce">${e.slice(0,3).map(x=>`<svg style="color:${x.c}"><use href="#${x.sym}"/></svg>`).join('')}</span><span class="cl">${e.slice(0,3).map(x=>`<i style="--c:${x.c}">${esc(x.s||x.t)}</i>`).join('')}${e.length>3?`<i>+${e.length-3}</i>`:''}</span></button>`}
   $('mcal').innerHTML=h;
   const sel=evMap(calSel,calSel)[calSel]||[];
   $('dayTitle').textContent=(calSel===TODAY?'Dziś, ':calSel===TOMORROW?'Jutro, ':'')+DAYS_L[parse(calSel).getDay()]+', '+nice(calSel);
@@ -871,6 +931,7 @@ function route(){let t=location.hash.slice(1);if(!TABS.includes(t))t='start';
   document.querySelectorAll('.tab').forEach(s=>s.hidden=s.dataset.tab!==t);
   document.querySelectorAll('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);a.toggleAttribute('aria-current',a.dataset.t===t)});
   $('sumChips').hidden=true;
+  document.documentElement.classList.toggle('sub',t!=='start');document.querySelector('header h1').textContent=t==='start'?'Mój Domek':document.querySelector('.tabs a[data-t='+t+']').firstChild.nextSibling.textContent.trim();
   if(t!==curTab){curTab=t;scrollTo(0,0)}}
 addEventListener('hashchange',route);
 const goTab=t=>{if(location.hash!=='#'+t)location.hash=t;route()};
