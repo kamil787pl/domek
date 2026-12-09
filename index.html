@@ -283,7 +283,7 @@ html.xmas{--xs:inline}
 #profil .av.big{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none}#profil .av.big svg{width:100%;height:100%;display:block}
 #profil h3{margin:6px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
 #profil .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--edge,#e4dff0);border-radius:14px}
-#profil .prow>span{display:grid}#profil .prow select{width:auto}
+#profil .prow>span{display:grid;flex:1;min-width:0}#profil .prow select{flex:0 0 auto;width:auto;min-width:170px;max-width:none}
 #profil .ptypes{display:grid;gap:2px;border:1px solid var(--edge,#e4dff0);border-radius:14px;padding:6px 12px}
 #profil .ptypes label{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:700;cursor:pointer}
 #profil .ptypes input{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
@@ -646,6 +646,9 @@ function occ(s,from,to){
   console.assert(t.join()==='2026-01-19','occ weekly',t);
   console.assert(addMonths('2027-01-31',1)==='2027-02-28','addMonths clamp');
 }
+const dmy=d=>d.split('-').reverse().join('.');
+// tile text when a schedule has no upcoming date
+const noNext=s=>{const past=s.mode==='dates'?(s.dates||[]).filter(d=>d<TODAY).sort():[];return past.length?'ostatni termin: '+dmy(past.at(-1))+' — brak przyszłych dat, dodaj kolejne':'brak terminu'};
 function parseDates(txt){
   return [...new Set(txt.split(/[\s,;]+/).map(t=>{let m=t.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?t:null}).filter(Boolean))].sort();
 }
@@ -750,7 +753,7 @@ function render(){
   $('upList').innerHTML=up.length?up.map(e=>{const g=grp(e),n=diff(TODAY,e.late?e.due:e.d),h=g!==lastG?`<div class="ugrp">${g}</div>`:'';lastG=g;
     return h+`<div class="row urow" style="--c:var(--k-${e.c})"><svg class="ic"><use href="#${e.k==='bill'?'bill':sym(e.k)}"/></svg><span class="grow"><b>${esc(e.k==='bill'?'Rachunek: '+e.n:e.t)}</b><span class="meta">${sd(e.late?e.due:e.d)}${e.amt?' · '+zl(e.amt):''}</span></span><span class="when2 ${e.late?'bad':n<3?'hot':''}">${e.late?(-n)+' dni po terminie':inDays(n)}</span></div>`}).join(''):`<p class="empty">${state.terminy.length?'Brak terminów w najbliższych 6 tygodniach.':'Dodaj harmonogramy wywozu, a terminy pojawią się tutaj.'}</p>`;
   $('schedList').innerHTML=state.terminy.length?state.terminy.map(s=>{const nx=occ(s,TODAY,addDays(TODAY,800))[0],n=nx?diff(TODAY,nx):null,f=s.kind==='szambo'?fillOf(s):null;
-    return `<button class="tile" style="--c:${kc(s.kind)}" data-edit="${esc(s.id)}"><svg><use href="#${sym(s.kind)}"/></svg>${esc(s.label||KINDS[s.kind]?.[0])}<b class="${n!==null&&n<2?'hot':''}">${nx?(n<2?rel(nx):n<7?'za '+n+' dni':nice(nx)):'brak terminu'}</b>${f!==null?`<span class="fill"><i style="width:${Math.round(f*100)}%"></i></span><span class="mini">zapełnienie ok. ${Math.round(f*100)}%</span>`:''}</button>`}).join(''):'<p class="empty">Nie masz jeszcze harmonogramu. Wybierz rodzaj poniżej.</p>';
+    return `<button class="tile" style="--c:${kc(s.kind)}" data-edit="${esc(s.id)}"><svg><use href="#${sym(s.kind)}"/></svg>${esc(s.label||KINDS[s.kind]?.[0])}<b class="${n!==null&&n<2?'hot':''}">${nx?(n<2?rel(nx):n<7?'za '+n+' dni':nice(nx)):noNext(s)}</b>${f!==null?`<span class="fill"><i style="width:${Math.round(f*100)}%"></i></span><span class="mini">zapełnienie ok. ${Math.round(f*100)}%</span>`:''}</button>`}).join(''):'<p class="empty">Nie masz jeszcze harmonogramu. Wybierz rodzaj poniżej.</p>';
   const unpaid=state.rachunki.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due));
   $('billSum').textContent=zl(unpaid.reduce((s,b)=>s+(+b.amount||0),0));
   $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row brow"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow" data-bedit="${esc(b.id)}" role="button" tabindex="0" title="Zmień lub usuń"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="pri paybtn" data-pay="${esc(b.id)}" aria-label="Zapłacone: ${esc(b.name)}" title="Zapłacone">✓</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
@@ -794,7 +797,11 @@ $('sForm').onsubmit=e=>{e.preventDefault();
   const s={kind:$('sKind').value,label:$('sLabel').value.trim(),mode:$('sMode').value,start:$('sStart').value,every:Math.max(1,+$('sEvery').value||1),unit:$('sUnit').value,dates:parseDates($('sDates').value)};
   if(s.mode==='repeat'&&!s.start)return $('sStart').focus();
   if(s.mode==='dates'&&!s.dates.length){$('sDates').setCustomValidity('Wpisz przynajmniej jedną datę, np. 12.01.2027');$('sDates').reportValidity();return}
-  const id=$('sId').value;safe(id?upd('terminy',id,s):add('terminy',{...s,created:Date.now()}));$('sForm').hidden=true};
+  const id=$('sId').value;
+  if(s.mode==='dates'&&!s.dates.some(d=>d>=TODAY)&&!confirm('Wszystkie daty są przeszłe — dopisz przyszłe terminy.\n\nZapisać mimo to?'))return $('sDates').focus();
+  const name=(s.label||KINDS[s.kind]?.[0]||'').toLowerCase();
+  if(state.terminy.some(t=>t.id!==id&&t.kind===s.kind&&(t.label||KINDS[t.kind]?.[0]||'').toLowerCase()===name)&&!confirm('Masz już harmonogram „'+(s.label||KINDS[s.kind][0])+'” tego samego rodzaju.\n\nZapisać drugi taki sam?'))return;
+  safe(id?upd('terminy',id,s):add('terminy',{...s,created:Date.now()}));$('sForm').hidden=true};
 $('sDates').oninput=()=>$('sDates').setCustomValidity('');
 
 const bForm=(b,show)=>{$('bForm').reset();$('bId').value=b?.id||'';$('bName').value=b?.name||'';$('bAmt').value=b?.amount??'';$('bDue').value=b?.due||TODAY;$('bMonthly').checked=!!b?.monthly;
@@ -991,7 +998,7 @@ async function profileInit(sb,session,nm){
    <button type="button" id="pTest">Wyślij próbne powiadomienie</button>
    <p class="pnote" id="pIos" hidden>Na iPhonie powiadomienia działają po dodaniu Domku do ekranu początkowego: w Safari Udostępnij → „Do ekranu początkowego”, potem otwórz Domek z ikony.</p>
    <h3>Wygląd</h3>
-   <label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1 grudnia – 6 stycznia)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label>
+   <label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii (1 grudnia – 6 stycznia)</small></span><select id="pXmas"><option value="">Sam</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label>
    <button type="button" id="pOut" class="pout">Wyloguj</button></div>`;
   document.body.append(el);
   const open=()=>{el.hidden=false},close=()=>{el.hidden=true};
