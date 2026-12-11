@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-s
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 header{padding-top:22px}
-.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:nowrap}.top>div:first-child{min-width:0}
 .date{color:var(--soft);font-weight:800}
 h1{font-size:clamp(30px,5.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:2px 0 0;font-weight:900}
 h2{font-size:21px;font-weight:900;margin:0 0 12px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
@@ -139,7 +139,6 @@ main{padding-top:10px}
 .g2{display:grid;gap:18px;align-items:start}.g2>div{display:grid;gap:18px;align-content:start}
 .tab .box{margin:0}
 @media(min-width:760px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.calg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-.narrow{max-width:820px}
 .calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calhd b{font-size:22px;font-weight:900}
 .calhd button{width:48px;font-size:24px;padding:0}
 .mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -307,10 +306,7 @@ html.xmas{--xs:inline}
 .ugrp{font-size:13px;font-weight:900;color:var(--soft);margin:12px 0 2px}.ugrp:first-child{margin-top:0}
 .urow{padding:8px 0}.urow .ic{width:44px;height:44px}.urow .meta{display:block}
 .when2.bad{background:var(--bad);color:#fff}
-html.sub header{padding-top:12px}
-html.sub h1{font-size:28px}
-html.sub .date{font-size:13px}html.sub .xmsg{display:inline}html.sub .xdot{display:inline}
-html.sub .hico{width:40px;height:40px}
+@media(max-width:700px){html.sub header{padding-top:12px}html.sub h1{font-size:28px}html.sub .hico{width:40px;height:40px}html.sub .date{font-size:13px}}/* compact sub-page header on phones only: on wider screens the tabs bar must not jump when switching tabs */
 html.sub #rach>h2,html.sub #przep>h2{display:none}
 html.sub #zak>h2{font-size:0;margin:-4px 0 6px;min-height:0}html.sub #zak>h2 .hi{display:none}#zak>h2 small{font-size:15px}
 .cl{display:none}
