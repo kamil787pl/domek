@@ -715,7 +715,7 @@ function widgets(ev){
     `<a href="#zakupy" class="sc" style="--c:var(--hot)"><svg><use href="#cart"/></svg>${left?left+' do kupienia':'zakupy zrobione'}</a>`].join('');
   // counts live on the tab buttons instead of a pill row that pushed the menu down
   const badge=(t,n,bad)=>{const a=document.querySelector('.tabs a[data-t='+t+']');let b=a.querySelector('.bdg');if(!n){b?.remove();return}if(!b){b=document.createElement('span');b.className='bdg';a.append(b)}b.textContent=n;b.classList.toggle('bad',!!bad)};
-  badge('zakupy',left);badge('rachunki',late||soon,late);badge('wywozy',s0?'!':0);
+  badge('zakupy',left);badge('rachunki',unpaid.length,late);badge('wywozy',s0?'!':0);
   const have=new Set(state.zakupy.filter(p=>!p.done).map(p=>p.name.toLowerCase()));
   const favl=[...state.ulubione].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
   if(favl.length){const fb=favl.filter(f=>!have.has(f.name.toLowerCase())).map(f=>`<button class="qa fav" data-quick="${esc(f.name)}">★ ${esc(f.name)}</button>`).join('');$('quick').innerHTML='<span class="qlbl">Ulubione:</span>'+(fb||'<span class="meta">wszystkie są już na liście</span>')}
