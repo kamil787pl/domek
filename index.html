@@ -303,6 +303,7 @@ html.xmas{--xs:inline}
 .hero button.out:not(.x):not(.nrow):not(.tile):not(.cd){display:block;width:100%;margin-top:14px;min-height:50px;font-size:17px;font-weight:900;border-radius:16px;background:var(--hot);border-color:var(--hot);color:#fff}
 .hero button.out.on:not(.x):not(.nrow):not(.tile):not(.cd){background:#dcf5e5;border-color:#a7e3bf;color:#14532d}
 .hero .hnext{margin:10px 0 0;font-weight:800;font-size:14px;color:var(--soft)}.hero .hnext b{display:inline;font-size:14px;color:var(--ink);margin:0}
+.upmore{display:none}@media(min-width:760px){#upList:not(.all) .more{display:none}.upmore{display:block;width:100%;margin-top:10px;font-weight:900}#upList .upmore .hd,#upList.all .upmore .sh{display:none}#upList.all .upmore .hd{display:inline}}
 .ugrp{font-size:13px;font-weight:900;color:var(--soft);margin:12px 0 2px}.ugrp:first-child{margin-top:0}
 .urow{padding:8px 0}.urow .ic{width:44px;height:44px}.urow .meta{display:block}
 .when2.bad{background:var(--bad);color:#fff}
@@ -744,8 +745,9 @@ function render(){
   $('strip').innerHTML=strip;
   const up=ev.filter(e=>e.d>TOMORROW||e.late).slice(0,12);
   const wEnd=addDays(TODAY,(7-d0.getDay())%7),grp=e=>e.late?'Po terminie':e.d<=wEnd?'Ten tydzień':e.d<=addDays(wEnd,7)?'Przyszły tydzień':'Później';let lastG='';
-  $('upList').innerHTML=up.length?up.map(e=>{const g=grp(e),n=diff(TODAY,e.late?e.due:e.d),h=g!==lastG?`<div class="ugrp">${g}</div>`:'';lastG=g;
-    return h+`<div class="row urow" style="--c:var(--k-${e.c})"><svg class="ic"><use href="#${e.k==='bill'?'bill':sym(e.k)}"/></svg><span class="grow"><b>${esc(e.k==='bill'?'Rachunek: '+e.n:e.t)}</b><span class="meta">${sd(e.late?e.due:e.d)}${e.amt?' · '+zl(e.amt):''}</span></span><span class="when2 ${e.late?'bad':n<3?'hot':''}">${e.late?(-n)+' dni po terminie':inDays(n)}</span></div>`}).join(''):`<p class="empty">${state.terminy.length?'Brak terminów w najbliższych 6 tygodniach.':'Dodaj harmonogramy wywozu, a terminy pojawią się tutaj.'}</p>`;
+  const UPN=5; // on computers only the first UPN are shown until "Pokaż więcej"
+  $('upList').innerHTML=up.length?up.map((e,i)=>{const g=grp(e),n=diff(TODAY,e.late?e.due:e.d),m=i>=UPN?' more':'',h=g!==lastG?`<div class="ugrp${m}">${g}</div>`:'';lastG=g;
+    return h+`<div class="row urow${m}" style="--c:var(--k-${e.c})"><svg class="ic"><use href="#${e.k==='bill'?'bill':sym(e.k)}"/></svg><span class="grow"><b>${esc(e.k==='bill'?'Rachunek: '+e.n:e.t)}</b><span class="meta">${sd(e.late?e.due:e.d)}${e.amt?' · '+zl(e.amt):''}</span></span><span class="when2 ${e.late?'bad':n<3?'hot':''}">${e.late?(-n)+' dni po terminie':inDays(n)}</span></div>`}).join('')+(up.length>UPN?`<button type="button" class="upmore" data-upmore><span class="sh">Pokaż więcej (${up.length-UPN})</span><span class="hd">Pokaż mniej</span></button>`:''):`<p class="empty">${state.terminy.length?'Brak terminów w najbliższych 6 tygodniach.':'Dodaj harmonogramy wywozu, a terminy pojawią się tutaj.'}</p>`;
   $('schedList').innerHTML=state.terminy.length?state.terminy.map(s=>{const nx=occ(s,TODAY,addDays(TODAY,800))[0],n=nx?diff(TODAY,nx):null,f=s.kind==='szambo'?fillOf(s):null;
     return `<button class="tile" style="--c:${kc(s.kind)}" data-edit="${esc(s.id)}"><svg><use href="#${sym(s.kind)}"/></svg>${esc(s.label||KINDS[s.kind]?.[0])}<b class="${n!==null&&n<2?'hot':''}">${nx?(n<2?rel(nx):n<7?'za '+n+' dni':nice(nx)):'brak terminu'}</b>${f!==null?`<span class="fill"><i style="width:${Math.round(f*100)}%"></i></span><span class="mini">zapełnienie ok. ${Math.round(f*100)}%</span>`:''}</button>`}).join(''):'<p class="empty">Nie masz jeszcze harmonogramu. Wybierz rodzaj poniżej.</p>';
   const unpaid=state.rachunki.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due));
@@ -913,6 +915,7 @@ $('rForm').onsubmit=async e=>{e.preventDefault();const url=$('rUrl').value.trim(
     rMsg(r.ingredients.length?'Znalazłem '+r.ingredients.length+' składników. Sprawdź i zapisz.':'Nie znalazłem listy składników'+(/youtube/.test(r.source)?' w opisie filmu':' na tej stronie')+'. Wpisz je poniżej.',!r.ingredients.length);openDraft(r)}
   catch(err){rMsg(err.message||'Nie udało się pobrać przepisu.',1);openDraft({url,ingredients:[]})}
   finally{$('rGo').disabled=false}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-upmore]'))$('upList').classList.toggle('all')});
 document.addEventListener('click',e=>{if(e.target.id==='rHand'||e.target.id==='rHand2')openDraft({url:$('rUrl').value.trim(),ingredients:[]})});
 $('rCancel').onclick=()=>{$('rEdit').hidden=true;rDraft=null};
 const saveDraft=async shop=>{const ing=$('rIng').value.split('\n').map(x=>x.replace(/^[\s•\-–*]+/,'').trim()).filter(Boolean),title=$('rTitle').value.trim();if(!title)return $('rTitle').reportValidity();if(!ing.length)return $('rIng').reportValidity();
