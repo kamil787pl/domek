@@ -231,7 +231,8 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
  .tabs a.on{border:0;background:color-mix(in srgb,var(--hot) 12%,#fff)}
  .hico{width:40px;height:40px}
 }
-@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "t t"}#szybko{grid-area:q}#dzis>#hero{height:auto}}
+@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "t t"}#szybko{grid-area:q}#dzis>#hero{height:auto}[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "p p" "t t"}#pogoda{grid-area:p}}
+#pogoda .now{display:flex;align-items:center;gap:12px}#pogoda .em{font-size:44px;line-height:1}#pogoda .days .em{font-size:28px;display:block;margin:4px 0}#pogoda .days .meta{display:block}#pogoda .now b{font-size:40px;font-weight:900;line-height:1}#pogoda .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}#pogoda .days div{background:color-mix(in srgb,var(--hot) 6%,#fff);border-radius:14px;padding:6px 2px}#pogoda .src a{color:inherit}#pogoda .src{font-size:12px;opacity:.6;margin-top:8px}
 .tabs a{position:relative}
 .lnk{border:0;background:none;padding:0;min-height:0;color:var(--hot);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .rcard{border:1px solid var(--edge,var(--line));border-radius:18px;padding:12px;margin-top:12px;background:var(--card)}
@@ -499,6 +500,7 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
 <main class="pad"><div class="wrap">
  <div class="tab" data-tab="start"><div class="g2">
   <div><section id="dzis"><div id="hero"></div></section>
+   <section class="box" id="pogoda" hidden></section>
    <section class="box" id="szybko"><h2><span class="hi" style="--c:var(--k-zakupy,var(--hot))"><svg><use href="#cart"/></svg></span>Szybko dodaj</h2>
     <form class="add" id="qForm" style="margin:0"><input type="text" id="qName" placeholder="Do kupienia, np. chleb" aria-label="Do kupienia" autocomplete="off"><button class="pri">Dodaj</button></form>
     <div class="gos"><button type="button" data-go="rachunki"><svg><use href="#bill"/></svg>Rachunek</button><button type="button" data-go="kalendarz"><svg><use href="#cal"/></svg>Wydarzenie</button><button type="button" data-go="wywozy"><svg><use href="#bin"/></svg>Wywóz</button></div>
@@ -1055,7 +1057,7 @@ if(!window.supabase)fallback();else{
     $('who').setAttribute('role','button');$('who').tabIndex=0;$('who').title='Profil i powiadomienia';
     profileInit(sb,session,nm);
     window.domekImport=async url=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-recipe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session?.access_token},body:JSON.stringify({url})}).then(r=>r.json())};
-    if(db)return;db=sbDb(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
+    if(db)return;db=sbDb(sb);pogoda();for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
   sb.auth.getSession().then(({data})=>start(data.session));
   $('lForm').onsubmit=async e=>{e.preventDefault();$('lMsg').textContent='Loguję…';
@@ -1063,6 +1065,13 @@ if(!window.supabase)fallback();else{
     if(error){$('lMsg').textContent=error.message==='Email not confirmed'?'Najpierw kliknij link potwierdzający w mailu.':'Nie udało się zalogować: zły login lub hasło.';return}
     start(data.session)};
 }
+const WMO={0:['☀️','bezchmurnie'],1:['🌤️','przeważnie słonecznie'],2:['⛅','częściowe zachmurzenie'],3:['☁️','pochmurno'],45:['🌫️','mgła'],48:['🌫️','szadź'],51:['🌦️','lekka mżawka'],53:['🌦️','mżawka'],55:['🌧️','gęsta mżawka'],56:['🌧️','marznąca mżawka'],57:['🌧️','marznąca mżawka'],61:['🌦️','słaby deszcz'],63:['🌧️','deszcz'],65:['🌧️','ulewa'],66:['🌧️','marznący deszcz'],67:['🌧️','marznący deszcz'],71:['🌨️','słaby śnieg'],73:['🌨️','śnieg'],75:['❄️','intensywny śnieg'],77:['🌨️','ziarna śniegu'],80:['🌦️','przelotny deszcz'],81:['🌧️','przelotne opady'],82:['⛈️','silne ulewy'],85:['🌨️','przelotny śnieg'],86:['❄️','śnieżyca'],95:['⛈️','burza'],96:['⛈️','burza z gradem'],99:['⛈️','burza z gradem']};
+async function pogoda(){ // Open-Meteo, no key; Sulęcinek coords. Stays hidden if the request fails.
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=52.137&longitude=17.309&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&wind_speed_unit=ms&timezone=Europe%2FWarsaw').then(r=>r.json()).catch(()=>({}));
+  setTimeout(pogoda,30*60e3);if(!r.current)return;const c=r.current,d=r.daily,w=x=>WMO[x]||['🌡️',''],t=x=>Math.round(x)+'°';
+  $('pogoda').innerHTML=`<h2>Pogoda · Sulęcinek</h2><div class="now"><span class="em">${w(c.weather_code)[0]}</span><b>${t(c.temperature_2m)}</b><span class="grow">${w(c.weather_code)[1]}<br><span class="meta">odczuwalna ${t(c.apparent_temperature)} · wiatr ${Math.round(c.wind_speed_10m)} m/s</span></span></div>`+
+    `<div class="days">${d.time.map((x,i)=>`<div><span class="meta">${x===TODAY?'dziś':DAYS[parse(x).getDay()]}</span><span class="em">${w(d.weather_code[i])[0]}</span><b>${t(d.temperature_2m_max[i])}</b> <span class="meta">${t(d.temperature_2m_min[i])}</span>${d.precipitation_probability_max[i]>=30?`<span class="meta">💧${d.precipitation_probability_max[i]}%</span>`:''}</div>`).join('')}</div><div class="src"><a href="https://open-meteo.com/">Dane: Open-Meteo</a></div>`;
+  $('pogoda').hidden=false}
 function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=local(n);$('warn').hidden=false;$('warn').textContent='Nie udało się połączyć z bazą. Zmiany zostaną tylko w tej przeglądarce.';render()}
 }
 </script>
