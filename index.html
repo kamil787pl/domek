@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-s
 .pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 header{padding-top:22px}
-.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:nowrap}.top>div:first-child{min-width:0}
 .date{color:var(--soft);font-weight:800}
 h1{font-size:clamp(30px,5.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:2px 0 0;font-weight:900}
 h2{font-size:21px;font-weight:900;margin:0 0 12px;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
@@ -309,7 +309,7 @@ html.xmas{--xs:inline}
 .when2.bad{background:var(--bad);color:#fff}
 html.sub header{padding-top:12px}
 html.sub h1{font-size:28px}
-html.sub .date{font-size:13px}html.sub .xmsg{display:inline}html.sub .xdot{display:inline}
+html.sub .date{font-size:13px}@media(min-width:561px){html.sub .xmsg{display:inline}html.sub .xdot{display:inline}}
 html.sub .hico{width:40px;height:40px}
 html.sub #rach>h2,html.sub #przep>h2{display:none}
 html.sub #zak>h2{font-size:0;margin:-4px 0 6px;min-height:0}html.sub #zak>h2 .hi{display:none}#zak>h2 small{font-size:15px}
