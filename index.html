@@ -231,7 +231,8 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
  .tabs a.on{border:0;background:color-mix(in srgb,var(--hot) 12%,#fff)}
  .hico{width:40px;height:40px}
 }
-@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "t t"}#szybko{grid-area:q}#dzis>#hero{height:auto}}
+@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "t t"}#szybko{grid-area:q}#dzis>#hero{height:auto}[data-tab=start]>.g2{grid-template-areas:"h s" "q s" "p p" "t t"}#pogoda{grid-area:p}}
+#pogoda .now{display:flex;align-items:center;gap:12px}#pogoda .now img{width:64px;height:64px}#pogoda .now b{font-size:40px;font-weight:900;line-height:1}#pogoda .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}#pogoda .days div{background:color-mix(in srgb,var(--hot) 6%,#fff);border-radius:14px;padding:6px 2px}#pogoda .days img{width:40px;height:40px;display:block;margin:auto}#pogoda .src{font-size:12px;opacity:.6;margin-top:8px}
 .tabs a{position:relative}
 .lnk{border:0;background:none;padding:0;min-height:0;color:var(--hot);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .rcard{border:1px solid var(--edge,var(--line));border-radius:18px;padding:12px;margin-top:12px;background:var(--card)}
@@ -499,6 +500,7 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
 <main class="pad"><div class="wrap">
  <div class="tab" data-tab="start"><div class="g2">
   <div><section id="dzis"><div id="hero"></div></section>
+   <section class="box" id="pogoda" hidden></section>
    <section class="box" id="szybko"><h2><span class="hi" style="--c:var(--k-zakupy,var(--hot))"><svg><use href="#cart"/></svg></span>Szybko dodaj</h2>
     <form class="add" id="qForm" style="margin:0"><input type="text" id="qName" placeholder="Do kupienia, np. chleb" aria-label="Do kupienia" autocomplete="off"><button class="pri">Dodaj</button></form>
     <div class="gos"><button type="button" data-go="rachunki"><svg><use href="#bill"/></svg>Rachunek</button><button type="button" data-go="kalendarz"><svg><use href="#cal"/></svg>Wydarzenie</button><button type="button" data-go="wywozy"><svg><use href="#bin"/></svg>Wywóz</button></div>
@@ -1055,7 +1057,7 @@ if(!window.supabase)fallback();else{
     $('who').setAttribute('role','button');$('who').tabIndex=0;$('who').title='Profil i powiadomienia';
     profileInit(sb,session,nm);
     window.domekImport=async url=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-recipe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session?.access_token},body:JSON.stringify({url})}).then(r=>r.json())};
-    if(db)return;db=sbDb(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
+    if(db)return;db=sbDb(sb);pogoda(sb);for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
   sb.auth.getSession().then(({data})=>start(data.session));
   $('lForm').onsubmit=async e=>{e.preventDefault();$('lMsg').textContent='Loguję…';
@@ -1063,6 +1065,12 @@ if(!window.supabase)fallback();else{
     if(error){$('lMsg').textContent=error.message==='Email not confirmed'?'Najpierw kliknij link potwierdzający w mailu.':'Nie udało się zalogować: zły login lub hasło.';return}
     start(data.session)};
 }
+async function pogoda(sb){ // Foreca via edge function domek-pogoda; stays hidden until it answers
+  const{data}=await sb.auth.getSession(),r=await fetch(SB_URL+'/functions/v1/domek-pogoda',{headers:{Authorization:'Bearer '+data.session?.access_token}}).then(r=>r.json()).catch(()=>({}));
+  if(!r.current)return;const c=r.current,ic=x=>`<img src="https://developer.foreca.com/static/images/symbols/${esc(x)}.png" alt="">`,t=x=>Math.round(x)+'°';
+  $('pogoda').innerHTML=`<h2>Pogoda · ${esc(r.place)}</h2><div class="now">${ic(c.symbol)}<b>${t(c.temperature)}</b><span class="grow">${esc(c.symbolPhrase||'')}<br><span class="meta">odczuwalna ${t(c.feelsLikeTemp)} · wiatr ${Math.round(c.windSpeed)} m/s</span></span></div>`+
+    `<div class="days">${r.daily.map(d=>`<div><span class="meta">${d.date===TODAY?'dziś':DAYS[parse(d.date).getDay()]}</span>${ic(d.symbol)}<b>${t(d.maxTemp)}</b> <span class="meta">${t(d.minTemp)}</span></div>`).join('')}</div><div class="src">Dane: Foreca</div>`;
+  $('pogoda').hidden=false;setTimeout(()=>pogoda(sb),30*60e3)}
 function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=local(n);$('warn').hidden=false;$('warn').textContent='Nie udało się połączyć z bazą. Zmiany zostaną tylko w tej przeglądarce.';render()}
 }
 </script>
