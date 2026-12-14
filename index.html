@@ -297,6 +297,18 @@ html.xmas{--xs:inline}
 #profil .ptypes input{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
 #profil .pnote{margin:0;font-size:13px;color:var(--soft);font-weight:600}
 #profil .pout{color:var(--bad)}
+#profil .pplan{display:grid;gap:6px}
+#profil .pday{border:1px solid var(--edge,#e4dff0);border-radius:14px}
+#profil .pday summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px;cursor:pointer;list-style:none}#profil .pday summary::-webkit-details-marker{display:none}
+#profil .pday summary>b{width:30px;flex:none}#profil .pday summary>span{flex:1;font-weight:700;font-size:14px;color:var(--soft)}#profil .pday.on summary>span{color:inherit}
+#profil .pday summary svg{width:24px;height:24px;flex:none;color:var(--k-podroz)}
+#profil .pbody{display:grid;gap:10px;padding:4px 12px 12px}
+#profil .pbody label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--soft)}#profil .pbody label.pchk{display:flex;align-items:center;gap:10px;font-size:15px;color:inherit;min-height:40px}
+#profil .pbody input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
+#profil .pbody select,#profil .pbody input{width:100%;min-width:0;color:var(--ink,inherit)}
+#profil .pgrid[hidden]{display:none}#profil .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#profil .pgrid label:last-child{grid-column:1/-1}#profil .ptr{grid-template-columns:1fr}
+#profil .pbody .pcopy{font-size:14px;min-height:40px}
+#pociagi .kto{font-size:11px;font-weight:900;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--k-podroz) 18%,#fff);margin-left:4px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#2d2a32;color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px -10px #0008}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
 
@@ -670,7 +682,7 @@ function parseDates(txt){
   return [...new Set(txt.split(/[\s,;]+/).map(t=>{let m=t.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?t:null}).filter(Boolean))].sort();
 }
 
-const state={terminy:[],rachunki:[],zakupy:[],wydarzenia:[],ulubione:[],przepisy:[]};
+const state={terminy:[],rachunki:[],zakupy:[],wydarzenia:[],ulubione:[],przepisy:[],plany:[]};
 const ETYPES={lekarz:['Lekarz / zdrowie','kit'],urodziny:['Urodziny / rocznica','cake'],auto:['Auto / przegląd','car'],naprawa:['Serwis / naprawa','tools'],spotkanie:['Spotkanie','people'],zwierzak:['Zwierzak / weterynarz','paw'],szkola:['Szkoła / przedszkole','bag'],podroz:['Wyjazd / podróż','suitcase'],sport:['Sport / zajęcia','ball'],praca:['Praca / urząd','brief'],ogrod:['Dom i ogród','plant'],swieto:['Święto / prezent','gift'],uroda:['Fryzjer / uroda','scissors'],wydarzenie:['Inne','star']};
 const REP={'':'nie powtarzaj',w:'co tydzień',m:'co miesiąc',y:'co rok'};
 // custom event as a schedule so occ() can expand repeats
@@ -1012,11 +1024,14 @@ async function profileInit(sb,session,nm){
    <div class="ptypes">${TYPES.map(([k,l])=>`<label><input type="checkbox" data-ptype="${k}" checked><span>${l}</span></label>`).join('')}</div>
    <button type="button" id="pTest">Wyślij próbne powiadomienie</button>
    <p class="pnote" id="pIos" hidden>Na iPhonie powiadomienia działają po dodaniu Domku do ekranu początkowego: w Safari Udostępnij → „Do ekranu początkowego”, potem otwórz Domek z ikony.</p>
+   <h3>Mój tydzień</h3>
+   <p class="pnote">Kiedy pracujesz i czym dojeżdżasz. Jeśli jedziesz pociągiem z Sulęcinka, a on się spóźni albo zostanie odwołany, dostaniesz powiadomienie (trzeba je włączyć wyżej).</p>
+   <div class="pplan" id="pPlan"></div>
    <h3>Wygląd</h3>
    <label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1 grudnia – 6 stycznia)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label>
    <button type="button" id="pOut" class="pout">Wyloguj</button></div>`;
   document.body.append(el);
-  const open=()=>{el.hidden=false},close=()=>{el.hidden=true};
+  const open=()=>{planInit(email);el.hidden=false},close=()=>{el.hidden=true};
   $('who').onclick=open;$('who').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   $('pClose').onclick=close;el.onclick=e=>{if(e.target===el)close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   $('pOut').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>location.reload());
@@ -1048,6 +1063,39 @@ async function profileInit(sb,session,nm){
     catch(e){toast('Nie udało się włączyć powiadomień: '+(e.message||e))}};
   $('pTest').onclick=async()=>{const r=await call('test');toast(r.sent?'Wysłane, sprawdź telefon.':'Nie udało się wysłać.')};
 }
+// weekly commute plan, one domek_docs row per person (coll 'plany': who, days{0..6: on,start,end,how,tam,powrot}); domek-pociagi cron pushes when a planned train is late
+const HOW=[['pociag','Pociąg','train'],['auto','Samochód','car'],['autobus','Autobus','brief'],['rower','Rower','brief'],['pieszo','Pieszo','brief'],['zdalnie','Z domu','home']];
+const WEEK=[1,2,3,4,5,6,0];
+let rozklad=null;
+const trainOpts=(w,leg,d)=>{const list=(rozklad?.days?.[w]||[]).filter(t=>leg==='tam'?!d.start||t.hm<d.start:!d.end||t.hm>d.end),cur=d[leg]||'';
+  const grp=(dir,lbl)=>{const o=list.filter(t=>t.dir===dir);return o.length?`<optgroup label="${lbl}">${o.map(t=>{const v=dir+'|'+t.hm;return `<option value="${v}"${v===cur?' selected':''}>${t.hm.replace(/^0/,'')} ${leg==='tam'?'→ '+esc(t.to):'← z '+esc(t.from)} (${esc(t.num)})</option>`}).join('')}</optgroup>`:''};
+  const known=list.some(t=>t.dir+'|'+t.hm===cur);
+  return `<option value="">${rozklad?'— wybierz —':'wczytuję rozkład…'}</option>`+(cur&&!known?`<option value="${esc(cur)}" selected>${esc(cur.split('|')[1])} (zapisany)</option>`:'')+
+    (leg==='tam'?grp('poznan','do Poznania')+grp('jarocin','do Jarocina'):grp('jarocin','z Poznania (do Jarocina)')+grp('poznan','z Jarocina (do Poznania)'))};
+const daySum=d=>{if(!d.on)return 'wolne';const h=HOW.find(x=>x[0]===d.how),t=s=>s?s.split('|')[1].replace(/^0/,''):'';
+  return [(d.start||'?')+'–'+(d.end||'?'),h?.[1].toLowerCase(),d.how==='pociag'&&d.tam?t(d.tam)+(d.powrot?', powrót '+t(d.powrot):''):''].filter(Boolean).join(' · ')};
+function planInit(email){
+  const box=$('pPlan');if(!box||box.contains(document.activeElement))return;
+  const mine=state.plany.find(p=>p.who===email),days=JSON.parse(JSON.stringify(mine?.days||{}));
+  const row=w=>{const d=days[w]||{},h=HOW.find(x=>x[0]===d.how);return `<details class="pday${d.on?' on':''}" data-w="${w}"><summary><b>${DAYS[w]}</b><span>${esc(daySum(d))}</span>${d.on&&h?`<svg aria-hidden="true"><use href="#${h[2]}"/></svg>`:''}</summary>
+   <div class="pbody"><label class="pchk"><input type="checkbox" data-f="on"${d.on?' checked':''}> Pracuję w ${DAYS_L[w].replace(/a$/,'ę')}</label>
+   <div class="pgrid" ${d.on?'':'hidden'}><label>Zaczynam<input type="time" data-f="start" value="${esc(d.start||'')}"></label><label>Kończę<input type="time" data-f="end" value="${esc(d.end||'')}"></label>
+    <label>Dojazd<select data-f="how"><option value="">—</option>${HOW.map(([k,l])=>`<option value="${k}"${k===d.how?' selected':''}>${l}</option>`).join('')}</select></label></div>
+   <div class="pgrid ptr" ${d.on&&d.how==='pociag'?'':'hidden'}><label>Pociąg do pracy (odjazd z Sulęcinka)<select data-f="tam">${trainOpts(w,'tam',d)}</select></label><label>Pociąg powrotny (przyjazd do Sulęcinka)<select data-f="powrot">${trainOpts(w,'powrot',d)}</select></label></div>
+   ${w===1?'<button type="button" class="pcopy" data-copy>Ustaw tak samo wtorek–piątek</button>':''}</div></details>`};
+  const paint=()=>{const op=[...box.querySelectorAll('details[open]')].map(x=>x.dataset.w);box.innerHTML=WEEK.map(row).join('');op.forEach(w=>box.querySelector(`[data-w="${w}"]`).open=true)};
+  let chain=Promise.resolve(),tm;
+  const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{chain=chain.then(()=>{const p=state.plany.find(x=>x.who===email);
+    return (p?db.collection('plany').doc(p.id).update({days}):db.collection('plany').add({who:email,days}))}).catch(e=>toast('Nie udało się zapisać planu: '+(e.message||e)))},500)};
+  box.onchange=e=>{const f=e.target.dataset.f,det=e.target.closest('[data-w]');if(!f||!det)return;const w=+det.dataset.w,d=days[w]=days[w]||{};
+    d[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+    if(f==='on'&&d.on&&!d.start){const prev=days[WEEK[(WEEK.indexOf(w)+6)%7]];if(prev?.on)Object.assign(d,{start:prev.start,end:prev.end,how:prev.how,tam:prev.tam,powrot:prev.powrot})}
+    if(f!=='tam'&&f!=='powrot'){paint();box.querySelector(`[data-w="${w}"] [data-f="${f}"]`)?.focus()}else det.querySelector('summary>span').textContent=daySum(d);
+    save()};
+  box.onclick=e=>{if(!e.target.closest('[data-copy]'))return;for(const w of [2,3,4,5])days[w]={...days[1]};paint();save();toast('Skopiowano poniedziałek na wtorek–piątek.')};
+  paint();
+  if(!rozklad)window.domekRozklad?.().then(r=>{if(r?.days){rozklad=r;if(!box.contains(document.activeElement))paint()}}).catch(()=>{});
+}
 const showErr=t=>{$('warn').hidden=false;$('warn').textContent=t};
 // same shape as the artifact db, so add/upd/del stay unchanged; rows: domek_docs(id, coll, data jsonb)
 function sbDb(sb){
@@ -1077,6 +1125,7 @@ if(!window.supabase)fallback();else{
     $('who').setAttribute('role','button');$('who').tabIndex=0;$('who').title='Profil i powiadomienia';
     profileInit(sb,session,nm);
     window.domekImport=async url=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-recipe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session?.access_token},body:JSON.stringify({url})}).then(r=>r.json())};
+    window.domekRozklad=async()=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-pociagi',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session?.access_token},body:JSON.stringify({action:'rozklad'})}).then(r=>r.json())};
     window.domekPociagi=async()=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-pociagi',{method:'POST',headers:{Authorization:'Bearer '+data.session?.access_token}}).then(r=>r.json())};
     if(db)return;db=sbDb(sb);pogoda();pociagi();for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
@@ -1103,9 +1152,12 @@ async function pociagi(){ // PLK departures from Sulęcinek via edge function do
   const day=d=>d.t.slice(0,10)===r.now.slice(0,10)?'':' jutro';
   const next=dir=>r.deps.find(d=>d.dir===dir&&!d.cancelled);
   const row=(dir,lbl)=>{const d=next(dir);return d?`<span>${lbl} <b>${hm(d.t)}</b>${day(d)} ${tag(d)}</span>`:''};
+  const kto={},dow=parse(r.now.slice(0,10)).getDay(); // who takes which train today, from the weekly plans
+  for(const p of state.plany){const d=p.days?.[dow];if(d?.on&&d.how==='pociag')for(const v of [d.tam,d.powrot])if(v)(kto[v]=kto[v]||[]).push(who(p.who||''))}
+  const ktoTag=d=>d.t.slice(0,10)===r.now.slice(0,10)?(kto[d.dir+'|'+d.t.slice(11,16)]||[]).map(n=>`<span class="kto">${esc(n)}</span>`).join(''):'';
   const open=$('pociagi').querySelector('details')?.open;
   $('pociagi').innerHTML=`<details${open?' open':''}><summary><span class="hi" style="--c:var(--k-podroz)" aria-hidden="true"><svg><use href="#train"/></svg></span><span class="grow dirs">${row('poznan','do Poznania')}${row('jarocin','do Jarocina')}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Kolejne odjazdy"><path d="m9 6 6 6-6 6"/></svg></summary>`+
-    `<ol>${r.deps.slice(0,8).map(d=>`<li class="${d.cancelled?'x':''}"><b>${hm(d.t)}</b><span>${esc(d.to)}${day(d)} ${tag(d)}</span><span class="meta">peron ${esc(d.peron)}</span><span></span><span class="meta">${esc(d.cat)} ${esc(d.num)}${d.name?' '+esc(d.name):''} · z ${esc(d.from)}</span></li>`).join('')}</ol>`+
+    `<ol>${r.deps.slice(0,8).map(d=>`<li class="${d.cancelled?'x':''}"><b>${hm(d.t)}</b><span>${esc(d.to)}${day(d)} ${tag(d)}${ktoTag(d)}</span><span class="meta">peron ${esc(d.peron)}</span><span></span><span class="meta">${esc(d.cat)} ${esc(d.num)}${d.name?' '+esc(d.name):''} · z ${esc(d.from)}</span></li>`).join('')}</ol>`+
     `<div class="src">Odjazdy ze stacji Sulęcinek${r.live?'':' (tylko rozkład, brak danych o opóźnieniach)'} · <a href="https://pdp-api.plk-sa.pl/">Dane: PKP PLK</a></div></details>`;
   $('pociagi').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.domekPociagi)pociagi()});
