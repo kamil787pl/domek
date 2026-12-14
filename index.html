@@ -361,6 +361,30 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
 #undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:61;background:#2d2a32;color:#fff;padding:8px 8px 8px 16px;border-radius:16px;font-weight:800;font-size:15px;width:min(92vw,480px);display:flex;align-items:center;gap:12px;justify-content:space-between;box-shadow:0 10px 30px -10px #0008}
 #undo button,#undo button:not(.x){background:none;border:0;color:#c4b5fd;font-weight:900;min-height:44px;padding:0 12px}
 @media(min-width:701px){#undo{bottom:24px}}
+/* 2026-12-14 readability pass, in the spirit of the profile: bigger text, labelled buttons, roomier rows */
+@media(max-width:560px){.yr{display:none}}
+.meta,.t2{font-size:15px}
+h2{font-size:21px}
+.ugrp{font-size:14px}
+.tile b{font-size:14px}
+.shint{font-size:14px;line-height:1.45;margin:8px 0 6px}.shint b{font-weight:900}
+.note{font-size:15px}
+#billList .brow{padding:12px 0}#billList .brow b{font-size:18px;font-weight:900}
+button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-height:46px;border-radius:99px;padding:0 16px;font-size:16px;font-weight:900;white-space:nowrap}
+@container (max-width:480px){#billList .row.brow{display:grid;grid-template-columns:48px 1fr auto;grid-template-areas:"i n n" "i a p";gap:6px 12px;align-items:center}
+ #billList .brow .ic{grid-area:i;align-self:start}#billList .brow .grow{grid-area:n}#billList .brow .amt{grid-area:a;font-size:18px}#billList .brow .paybtn{grid-area:p}}
+.sum .t2{font-size:16px;font-weight:800;color:var(--ink)}
+#dayList .nrow{flex-wrap:wrap;padding:10px 8px}#dayList .nrow .grow{flex:1 1 55%}#dayList .nrow b{font-size:17px}
+#dayList .nrow>button{margin-left:auto;min-height:42px;border-radius:99px;padding:0 16px;font-weight:900}
+#dayList .nrow>button.x{border:1px solid var(--edge);background:#fff;color:var(--ink)}
+.shop .row{min-height:56px}
+.shop .row label{font-size:17px}
+.shop input[type=checkbox]{width:30px;height:30px}
+.x.tg{width:40px;height:40px;min-width:40px;border-radius:50%;padding:0;opacity:.4;font-size:18px}
+.x.tg.on{opacity:1;background:#fff4d6;box-shadow:inset 0 0 0 1.5px #f2c14e}
+.shop .row .x[data-pdel]{width:40px;height:40px;border-radius:50%}
+.qa,.chip{min-height:42px}
+.hero .hnext,.hero .hnext b{font-size:15px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -614,7 +638,7 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
   <h2><span class="hi" style="--c:var(--k-rachunek)"><svg><use href="#wallet"/></svg></span>Rachunki</h2>
   <div class="sum"><span class="t2">Razem do zapłaty</span><strong id="billSum">0 zł</strong></div>
   <div id="billList"></div>
-  <p class="note bhint">Kliknij rachunek, żeby go zmienić lub usunąć.</p>
+  <p class="note bhint">Stuknij nazwę rachunku, żeby go zmienić lub usunąć. „Zapłać” odhacza go z listy.</p>
   <button type="button" id="bOpen" class="bopen">+ Dodaj rachunek</button>
   <p class="note" id="bNote" hidden>Dodaj rachunek</p>
   <form class="add" id="bForm" hidden><input type="hidden" id="bId">
@@ -633,14 +657,14 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
    <button class="pri">Dodaj</button>
   </form>
   <div class="quick" id="quick"></div>
-  <p class="shint">Kolorowa kropka to dział sklepu (kliknij, żeby zmienić) · ⚡ kończy się, kup najpierw · ★ dodaj do ulubionych</p>
+  <p class="shint"><b>⚡</b> kończy się, kup najpierw · <b>★</b> ulubione, wracają jako szybkie przyciski · kolor przy produkcie to dział sklepu, stuknij, żeby zmienić</p>
   <div id="shopList"></div>
   <button id="clearDone" style="margin-top:10px" hidden>Usuń kupione</button>
  </section></div>
  <div class="tab narrow" data-tab="przepisy" hidden><section class="box shop" id="przep">
   <h2><span class="hi" style="--c:var(--hot)"><svg><use href="#pot"/></svg></span>Przepisy</h2>
   <form class="add" id="rForm" style="margin:0">
-   <input type="url" id="rUrl" placeholder="Wklej link do przepisu albo filmu na YouTube" aria-label="Link do przepisu">
+   <input type="url" id="rUrl" placeholder="Wklej link do przepisu lub filmu" aria-label="Link do przepisu">
    <button class="pri" id="rGo">Pobierz</button>
   </form>
   <p class="shint" id="rMsg">Pobiorę składniki ze strony z przepisem albo z opisu filmu. <button type="button" class="lnk" id="rHand">Wpiszę sam</button></p>
@@ -785,7 +809,7 @@ window.domekXmas=v=>{try{v?localStorage.setItem('domek-xmas',v):localStorage.rem
 window.domekXmasOn=xmasOn;
 function render(){
   const d0=new Date();
-  $('today').innerHTML=esc(DAYS_L[d0.getDay()]+', '+nice(TODAY)+' '+d0.getFullYear())+(xmasOn()?` <span class="xmsg"><span class="xdot">· </span>${esc(xmasMsg(d0))}</span>`:'');
+  $('today').innerHTML=esc(DAYS_L[d0.getDay()]+', '+nice(TODAY))+'<span class="yr"> '+d0.getFullYear()+'</span>'+(xmasOn()?` <span class="xmsg"><span class="xdot">· </span>${esc(xmasMsg(d0))}</span>`:'');
   const ev=events(TODAY,addDays(TODAY,45));
   widgets(ev);
   cal();
@@ -802,7 +826,7 @@ function render(){
     return `<button class="tile" style="--c:${kc(s.kind)}" data-edit="${esc(s.id)}"><svg><use href="#${sym(s.kind)}"/></svg>${esc(s.label||KINDS[s.kind]?.[0])}<b class="${n!==null&&n<2?'hot':''}">${nx?(n<2?rel(nx):n<7?'za '+n+' dni':nice(nx)):'brak terminu'}</b>${f!==null?`<span class="fill"><i style="width:${Math.round(f*100)}%"></i></span><span class="mini">zapełnienie ok. ${Math.round(f*100)}%</span>`:''}</button>`}).join(''):'<p class="empty">Nie masz jeszcze harmonogramu. Wybierz rodzaj poniżej.</p>';
   const unpaid=state.rachunki.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due));
   $('billSum').textContent=zl(unpaid.reduce((s,b)=>s+(+b.amount||0),0));
-  $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row brow"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow" data-bedit="${esc(b.id)}" role="button" tabindex="0" title="Zmień lub usuń"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="pri paybtn" data-pay="${esc(b.id)}" aria-label="Zapłacone: ${esc(b.name)}" title="Zapłacone">✓</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
+  $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row brow"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow" data-bedit="${esc(b.id)}" role="button" tabindex="0" title="Zmień lub usuń"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="pri paybtn" data-pay="${esc(b.id)}" aria-label="Oznacz jako zapłacony: ${esc(b.name)}">✓ Zapłać</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
   const paid=state.rachunki.filter(b=>b.paid).sort((a,b)=>(b.paidOn||'').localeCompare(a.paidOn||''));
   $('paidBox').hidden=!paid.length;
   $('paidList').innerHTML=paid.slice(0,10).map(b=>`<div class="row"><span class="grow">${esc(b.name)} <span class="meta">${b.paidOn?'zapłacono '+nice(b.paidOn):''}</span></span><span class="amt">${b.amount?zl(+b.amount):''}</span><button class="x" data-unpay="${esc(b.id)}">Cofnij</button><button class="x" data-bdel="${esc(b.id)}" aria-label="Usuń">✕</button></div>`).join('');
@@ -915,7 +939,7 @@ function cal(){
   $('mcal').innerHTML=h;
   const sel=evMap(calSel,calSel)[calSel]||[];
   $('dayTitle').textContent=(calSel===TODAY?'Dziś, ':calSel===TOMORROW?'Jutro, ':'')+DAYS_L[parse(calSel).getDay()]+', '+nice(calSel);
-  $('dayList').innerHTML=sel.length?sel.map(x=>`<div class="nrow" style="--c:${x.c}"><svg class="ni"><use href="#${x.sym}"/></svg><span class="grow"><b>${esc(x.t)}</b>${x.note?`<span class="meta">${esc(x.note)}</span>`:''}</span>${x.ev?`<button class="x" data-evedit="${esc(x.ev)}">Edytuj</button>`:x.pay?`<button class="ok" data-pay="${esc(x.pay)}">Zapłacone</button>`:`<button class="x" data-edit="${esc(x.edit)}">Edytuj</button>`}</div>`).join(''):'<p class="empty">Nic zaplanowanego na ten dzień.</p>';
+  $('dayList').innerHTML=sel.length?sel.map(x=>`<div class="nrow" style="--c:${x.c}"><svg class="ni"><use href="#${x.sym}"/></svg><span class="grow"><b>${esc(x.t)}</b>${x.note?`<span class="meta">${esc(x.note)}</span>`:''}</span>${x.ev?`<button class="x" data-evedit="${esc(x.ev)}">Edytuj</button>`:x.pay?`<button class="pri" data-pay="${esc(x.pay)}">✓ Zapłać</button>`:`<button class="x" data-edit="${esc(x.edit)}">Edytuj</button>`}</div>`).join(''):'<p class="empty">Nic zaplanowanego na ten dzień.</p>';
 }
 let eType='lekarz';
 const drawTypes=()=>{$('eTypes').innerHTML=Object.entries(ETYPES).map(([k,v])=>`<button type="button" class="et${k===eType?' on':''}" role="radio" aria-checked="${k===eType}" data-etype="${k}" style="--c:var(--k-${k})"><svg><use href="#${v[1]}"/></svg>${v[0]}</button>`).join('')};
