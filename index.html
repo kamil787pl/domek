@@ -638,7 +638,7 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
   <h2><span class="hi" style="--c:var(--k-rachunek)"><svg><use href="#wallet"/></svg></span>Rachunki</h2>
   <div class="sum"><span class="t2">Razem do zapłaty</span><strong id="billSum">0 zł</strong></div>
   <div id="billList"></div>
-  <p class="note bhint">Stuknij nazwę rachunku, żeby go zmienić lub usunąć. „Zapłać” odhacza go z listy.</p>
+  <p class="note bhint">Stuknij nazwę rachunku, żeby go zmienić lub usunąć. „Zapłacone” odhacza go z listy.</p>
   <button type="button" id="bOpen" class="bopen">+ Dodaj rachunek</button>
   <p class="note" id="bNote" hidden>Dodaj rachunek</p>
   <form class="add" id="bForm" hidden><input type="hidden" id="bId">
@@ -826,7 +826,7 @@ function render(){
     return `<button class="tile" style="--c:${kc(s.kind)}" data-edit="${esc(s.id)}"><svg><use href="#${sym(s.kind)}"/></svg>${esc(s.label||KINDS[s.kind]?.[0])}<b class="${n!==null&&n<2?'hot':''}">${nx?(n<2?rel(nx):n<7?'za '+n+' dni':nice(nx)):'brak terminu'}</b>${f!==null?`<span class="fill"><i style="width:${Math.round(f*100)}%"></i></span><span class="mini">zapełnienie ok. ${Math.round(f*100)}%</span>`:''}</button>`}).join(''):'<p class="empty">Nie masz jeszcze harmonogramu. Wybierz rodzaj poniżej.</p>';
   const unpaid=state.rachunki.filter(b=>!b.paid).sort((a,b)=>a.due.localeCompare(b.due));
   $('billSum').textContent=zl(unpaid.reduce((s,b)=>s+(+b.amount||0),0));
-  $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row brow"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow" data-bedit="${esc(b.id)}" role="button" tabindex="0" title="Zmień lub usuń"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="pri paybtn" data-pay="${esc(b.id)}" aria-label="Oznacz jako zapłacony: ${esc(b.name)}">✓ Zapłać</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
+  $('billList').innerHTML=unpaid.length?unpaid.map(b=>{const[ic,c]=cat(b.name),late=b.due<TODAY;return `<div class="row brow"><svg class="ic" style="--c:${c}"><use href="#${ic}"/></svg><span class="grow" data-bedit="${esc(b.id)}" role="button" tabindex="0" title="Zmień lub usuń"><b>${esc(b.name)}</b><br><span class="meta ${late?'bad':diff(TODAY,b.due)<3?'hot':''}">${late?(-diff(TODAY,b.due))+' dni po terminie':rel(b.due)===nice(b.due)?nice(b.due):rel(b.due)+', '+nice(b.due)}${b.monthly?' · co miesiąc':''}</span></span><span class="amt ${late?'bad':''}">${b.amount?zl(+b.amount):''}</span><button class="pri paybtn" data-pay="${esc(b.id)}" aria-label="Oznacz jako zapłacony: ${esc(b.name)}">✓ Zapłacone</button></div>`}).join(''):'<p class="empty">Wszystko opłacone.</p>';
   const paid=state.rachunki.filter(b=>b.paid).sort((a,b)=>(b.paidOn||'').localeCompare(a.paidOn||''));
   $('paidBox').hidden=!paid.length;
   $('paidList').innerHTML=paid.slice(0,10).map(b=>`<div class="row"><span class="grow">${esc(b.name)} <span class="meta">${b.paidOn?'zapłacono '+nice(b.paidOn):''}</span></span><span class="amt">${b.amount?zl(+b.amount):''}</span><button class="x" data-unpay="${esc(b.id)}">Cofnij</button><button class="x" data-bdel="${esc(b.id)}" aria-label="Usuń">✕</button></div>`).join('');
@@ -939,7 +939,7 @@ function cal(){
   $('mcal').innerHTML=h;
   const sel=evMap(calSel,calSel)[calSel]||[];
   $('dayTitle').textContent=(calSel===TODAY?'Dziś, ':calSel===TOMORROW?'Jutro, ':'')+DAYS_L[parse(calSel).getDay()]+', '+nice(calSel);
-  $('dayList').innerHTML=sel.length?sel.map(x=>`<div class="nrow" style="--c:${x.c}"><svg class="ni"><use href="#${x.sym}"/></svg><span class="grow"><b>${esc(x.t)}</b>${x.note?`<span class="meta">${esc(x.note)}</span>`:''}</span>${x.ev?`<button class="x" data-evedit="${esc(x.ev)}">Edytuj</button>`:x.pay?`<button class="pri" data-pay="${esc(x.pay)}">✓ Zapłać</button>`:`<button class="x" data-edit="${esc(x.edit)}">Edytuj</button>`}</div>`).join(''):'<p class="empty">Nic zaplanowanego na ten dzień.</p>';
+  $('dayList').innerHTML=sel.length?sel.map(x=>`<div class="nrow" style="--c:${x.c}"><svg class="ni"><use href="#${x.sym}"/></svg><span class="grow"><b>${esc(x.t)}</b>${x.note?`<span class="meta">${esc(x.note)}</span>`:''}</span>${x.ev?`<button class="x" data-evedit="${esc(x.ev)}">Edytuj</button>`:x.pay?`<button class="pri" data-pay="${esc(x.pay)}">✓ Zapłacone</button>`:`<button class="x" data-edit="${esc(x.edit)}">Edytuj</button>`}</div>`).join(''):'<p class="empty">Nic zaplanowanego na ten dzień.</p>';
 }
 let eType='lekarz';
 const drawTypes=()=>{$('eTypes').innerHTML=Object.entries(ETYPES).map(([k,v])=>`<button type="button" class="et${k===eType?' on':''}" role="radio" aria-checked="${k===eType}" data-etype="${k}" style="--c:var(--k-${k})"><svg><use href="#${v[1]}"/></svg>${v[0]}</button>`).join('')};
