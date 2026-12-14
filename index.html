@@ -285,29 +285,42 @@ html.xmas{--xs:inline}
 #who.pon .av{box-shadow:0 0 0 2px #fff,0 0 0 4px #34c759}
 #profil{position:fixed;inset:0;z-index:70;background:#1f1b2e66;display:grid;place-items:center;padding:16px}
 #profil[hidden]{display:none}
-#profil .sheet{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:18px;display:grid;gap:12px;box-shadow:0 20px 60px -20px #0006}
-@media(max-width:700px){#profil{place-items:end center;padding:0}#profil .sheet{width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
-#profil .ph{display:flex;align-items:center;gap:12px}#profil .ph>div{flex:1;display:grid}#profil .ph b{font-size:20px}#profil small{color:var(--soft);font-weight:700;font-size:12px}
+#profil .sheet{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:24px;padding:20px;display:grid;gap:14px;align-content:start;box-shadow:0 20px 60px -20px #0006}
+@media(max-width:700px){#profil{place-items:end center;padding:0}#profil .sheet{width:100%;max-height:92vh;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}}
+#profil .ph{display:flex;align-items:center;gap:12px}#profil .ph>div{flex:1;display:grid}#profil .ph b{font-size:22px;line-height:1.1}#profil small{color:var(--soft);font-weight:700;font-size:13px}
 #profil .av.big{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none}#profil .av.big svg{width:100%;height:100%;display:block}
-#profil h3{margin:6px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
-#profil .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--edge,#e4dff0);border-radius:14px}
-#profil .prow>span{display:grid}#profil .prow select{width:auto}
-#profil .ptypes{display:grid;gap:2px;border:1px solid var(--edge,#e4dff0);border-radius:14px;padding:6px 12px}
-#profil .ptypes label{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:700;cursor:pointer}
-#profil .ptypes input{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
-#profil .pnote{margin:0;font-size:13px;color:var(--soft);font-weight:600}
+#profil .ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:color-mix(in srgb,var(--hot) 8%,#fff);border-radius:16px;padding:4px;position:sticky;top:-20px;z-index:2}
+#profil .ptabs button{min-height:42px;padding:6px 2px;font-size:clamp(13px,3.6vw,15px);background:transparent;border:0;color:var(--soft);border-radius:12px}
+#profil .ptabs button[aria-selected=true]{background:#fff;color:var(--hot);box-shadow:0 1px 3px #1f1b2e1f}
+#profil [data-pt]{display:grid;gap:12px}#profil [data-pt][hidden]{display:none}
+#profil .card{border:1px solid var(--edge,#e4dff0);border-radius:18px;padding:14px;display:grid;gap:12px}
+#profil .card h4{margin:0;font-size:17px;display:flex;align-items:center;gap:10px}#profil .card h4 svg{width:28px;height:28px;flex:none;color:var(--k-podroz)}
+#profil .prow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#profil .prow>span{display:grid;gap:2px}#profil .prow b{font-size:16px}#profil .prow select{width:auto}
+#profil .ptypes{display:grid;gap:0}
+#profil .ptypes label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-weight:700;font-size:16px;cursor:pointer;border-top:1px solid var(--edge,#e4dff0)}
+#profil input.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:0;padding:0;border-radius:99px;border:0;background:#d9d4e4;position:relative;cursor:pointer;flex:none;transition:background .15s}
+#profil input.sw::before{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+#profil input.sw:checked{background:var(--hot)}#profil input.sw:checked::before{transform:translateX(20px)}
+#profil .pnote{margin:0;font-size:14px;color:var(--soft);font-weight:600;line-height:1.4}
 #profil .pout{color:var(--bad)}
-#profil .pplan{display:grid;gap:6px}
-#profil .pday{border:1px solid var(--edge,#e4dff0);border-radius:14px}
-#profil .pday summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px;cursor:pointer;list-style:none}#profil .pday summary::-webkit-details-marker{display:none}
-#profil .pday summary>b{width:30px;flex:none}#profil .pday summary>span{flex:1;font-weight:700;font-size:14px;color:var(--soft)}#profil .pday.on summary>span{color:inherit}
-#profil .pday summary svg{width:24px;height:24px;flex:none;color:var(--k-podroz)}
-#profil .pbody{display:grid;gap:10px;padding:4px 12px 12px}
-#profil .pbody label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--soft)}#profil .pbody label.pchk{display:flex;align-items:center;gap:10px;font-size:15px;color:inherit;min-height:40px}
-#profil .pbody input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
-#profil .pbody select,#profil .pbody input{width:100%;min-width:0;color:var(--ink,inherit)}
-#profil .pgrid[hidden]{display:none}#profil .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#profil .pgrid label:last-child{grid-column:1/-1}#profil .ptr{grid-template-columns:1fr}
-#profil .pbody .pcopy{font-size:14px;min-height:40px}
+#profil .pweek{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#profil .pweek button{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;min-height:84px;border-radius:14px;background:#fff;border:1.5px solid var(--edge,#e4dff0);font-size:13px}
+#profil .pweek button b{font-size:14px;text-transform:uppercase}#profil .pweek button svg{width:26px;height:26px;color:var(--k-podroz)}
+#profil .pweek button span{font-size:11px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums;line-height:1.15;text-align:center}
+#profil .pweek button.off{background:color-mix(in srgb,var(--soft) 6%,#fff)}#profil .pweek button.off i{font-style:normal;font-size:20px;color:#c9c3d6;line-height:26px}
+#profil .pweek button[aria-pressed=true]{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 10%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--hot) 25%,transparent)}
+#profil .pedit{display:grid;gap:14px;border-top:1px solid var(--edge,#e4dff0);padding-top:14px;margin-top:2px}
+#profil .pedit .dt{display:flex;align-items:center;justify-content:space-between;gap:10px}#profil .pedit .dt b{font-size:20px}
+#profil .pedit .dt label{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--soft);cursor:pointer}
+#profil .pf{display:grid;gap:6px}#profil .pf>span{font-size:14px;font-weight:800}
+#profil .ptimes{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}#profil .ptimes input{width:100%;min-width:0;font-size:18px;font-weight:800;text-align:center}
+#profil .phow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#profil .phow button{display:grid;justify-items:center;gap:4px;padding:10px 4px;min-height:74px;background:#fff;border:1.5px solid var(--edge,#e4dff0);font-size:14px}
+#profil .phow button svg{width:30px;height:30px;color:var(--k-podroz)}
+#profil .phow button[aria-pressed=true]{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 10%,#fff);color:var(--hot)}
+#profil .ptrain select{width:100%;min-width:0}
+#profil .pcopy{font-size:15px}
 #pociagi .kto{font-size:11px;font-weight:900;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--k-podroz) 18%,#fff);margin-left:4px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:#2d2a32;color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;font-size:14px;max-width:min(92vw,520px);box-shadow:0 10px 30px -10px #0008}
 @media(max-width:700px){#who:not([hidden])~.hico{display:none}}
@@ -485,6 +498,9 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
   <symbol id="kit" viewBox="0 0 24 24"><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7" fill="none" stroke="#5d5866" stroke-width="1.8"/><rect x="2.5" y="7" width="19" height="13.5" rx="3" fill="currentColor"/><rect x="2.5" y="17" width="19" height="3.5" rx="1.5" fill="#000" opacity=".15"/><path d="M10.3 9.6h3.4v2.6h2.6v3.4h-2.6v2.6h-3.4v-2.6H7.7v-3.4h2.6z" fill="#fff"/></symbol>
  <symbol id="cake" viewBox="0 0 24 24"><rect x="11" y="4.5" width="2" height="5" rx=".6" fill="#7dd3fc"/><path d="M12 1.2c.9 1.2 1.4 1.9 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.7.5-1.4 1.4-2.6z" fill="#ffb020"/><rect x="3.5" y="9.5" width="17" height="10" rx="2.5" fill="currentColor"/><path d="M3.5 12.5c1.4 0 1.4 1.6 2.8 1.6s1.4-1.6 2.8-1.6 1.4 1.6 2.9 1.6 1.4-1.6 2.8-1.6 1.4 1.6 2.9 1.6 1.4-1.6 2.8-1.6V11a1.5 1.5 0 0 0-1.5-1.5h-14A1.5 1.5 0 0 0 3.5 11z" fill="#fff" opacity=".9"/><circle cx="8" cy="16.6" r=".9" fill="#ffd36b"/><circle cx="12" cy="17" r=".9" fill="#7dd3fc"/><circle cx="16" cy="16.6" r=".9" fill="#a7f3a0"/><rect x="2" y="19.5" width="20" height="2" rx="1" fill="#a9a3b2"/></symbol>
  <symbol id="car" viewBox="0 0 24 24"><path d="M5.2 10.5 7 6.3A2 2 0 0 1 8.9 5h6.2a2 2 0 0 1 1.9 1.3l1.8 4.2" fill="currentColor"/><path d="M7.6 10.4 9 7h6l1.4 3.4z" fill="#cfeaff"/><rect x="2" y="10.2" width="20" height="7.3" rx="2.6" fill="currentColor"/><rect x="2" y="15" width="20" height="2.5" rx="1.2" fill="#000" opacity=".15"/><circle cx="5.6" cy="13" r="1.2" fill="#ffd36b"/><circle cx="18.4" cy="13" r="1.2" fill="#ffd36b"/><rect x="9" y="12.3" width="6" height="1.4" rx=".7" fill="#fff" opacity=".7"/><circle cx="6.5" cy="18.4" r="2.3" fill="#3b3740"/><circle cx="6.5" cy="18.4" r=".9" fill="#e8e2da"/><circle cx="17.5" cy="18.4" r="2.3" fill="#3b3740"/><circle cx="17.5" cy="18.4" r=".9" fill="#e8e2da"/></symbol>
+ <symbol id="bus" viewBox="0 0 24 24"><rect x="3.5" y="2.5" width="17" height="16" rx="3" fill="currentColor"/><rect x="5.5" y="5.5" width="13" height="6" rx="1.2" fill="#cfeaff"/><path d="M6.6 10.4 9 6.6M11 10.4l2.4-3.8" stroke="#fff" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"/><rect x="8.5" y="3.4" width="7" height="1.3" rx=".65" fill="#ffd36b"/><rect x="3.5" y="13.6" width="17" height="1.4" fill="#000" opacity=".15"/><circle cx="7" cy="16.2" r="1.2" fill="#ffd36b"/><circle cx="17" cy="16.2" r="1.2" fill="#ffd36b"/><rect x="5.5" y="18.2" width="3.4" height="3.3" rx="1" fill="#3b3740"/><rect x="15.1" y="18.2" width="3.4" height="3.3" rx="1" fill="#3b3740"/></symbol>
+ <symbol id="bike" viewBox="0 0 24 24"><circle cx="5.8" cy="16" r="4.3" fill="none" stroke="#3b3740" stroke-width="1.8"/><circle cx="18.2" cy="16" r="4.3" fill="none" stroke="#3b3740" stroke-width="1.8"/><circle cx="5.8" cy="16" r="1" fill="#3b3740"/><circle cx="18.2" cy="16" r="1" fill="#3b3740"/><path d="M5.8 16 9.6 9h7l1.6 7M9.6 9l2.6 7h6M12.2 16l4.4-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.2 7h3.2M15.2 5.6h2.6l-1.2 3.4" fill="none" stroke="#3b3740" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12.2" cy="16" r="1.4" fill="#ffd36b"/></symbol>
+ <symbol id="walk" viewBox="0 0 24 24"><circle cx="13.2" cy="3.6" r="2.3" fill="#f3c9a4" stroke="#3b3740" stroke-width=".8"/><path d="M11.2 7.2h3.4l1.2 6h-5.6z" fill="currentColor"/><path d="M11.4 8.2 8.4 11.6l-1.6-.6M14.6 8.4l2.4 3.4 2 .2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 13l-2.2 4.6-2.6 2.2M15.2 13l1.4 4.2.4 3.4" fill="none" stroke="#3b3740" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 21.6h3.4M15.8 21.6h3.4" stroke="#3b3740" stroke-width="1.8" stroke-linecap="round"/></symbol>
  <symbol id="tools" viewBox="0 0 24 24"><path d="M14.6 3.2a5 5 0 0 0-4.7 6.6L3 16.7a2.2 2.2 0 0 0 3.1 3.1l6.9-6.9a5 5 0 0 0 6.6-4.7l-2.9 2.1-2.6-.8-.8-2.6z" fill="currentColor"/><circle cx="4.6" cy="18.2" r=".9" fill="#fff"/><path d="M11.4 6.3a3.4 3.4 0 0 1 2-2" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M13.6 15.4l4.3 4.3a1.8 1.8 0 0 0 2.5-2.5l-4.3-4.3z" fill="#a9a3b2"/></symbol>
  <symbol id="people" viewBox="0 0 24 24"><circle cx="16.5" cy="7.6" r="3" fill="currentColor" opacity=".6"/><path d="M11.5 20a5 5 0 0 1 10 0z" fill="currentColor" opacity=".6"/><circle cx="8.5" cy="7.2" r="3.6" fill="currentColor"/><path d="M2 20.5a6.5 6.5 0 0 1 13 0z" fill="currentColor"/><path d="M6.6 5.8a2.4 2.4 0 0 1 2.2-1.4" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" stroke-linecap="round" fill="none"/></symbol>
  <symbol id="paw" viewBox="0 0 24 24"><ellipse cx="5.2" cy="10" rx="2.3" ry="2.9" fill="currentColor"/><ellipse cx="9.4" cy="5.6" rx="2.3" ry="3" fill="currentColor"/><ellipse cx="14.6" cy="5.6" rx="2.3" ry="3" fill="currentColor"/><ellipse cx="18.8" cy="10" rx="2.3" ry="2.9" fill="currentColor"/><path d="M12 10.6c3 0 6.4 4.4 6.4 7.4 0 2.3-1.8 3-3.2 3-1.3 0-2-.8-3.2-.8s-1.9.8-3.2.8c-1.4 0-3.2-.7-3.2-3 0-3 3.4-7.4 6.4-7.4z" fill="currentColor"/><path d="M9.2 14.2a3.4 3.4 0 0 1 2-1.8M8.6 4.4a1.4 1.4 0 0 1 1-.9" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" stroke-linecap="round" fill="none"/></symbol>
@@ -1018,20 +1034,24 @@ async function profileInit(sb,session,nm){
   const email=session.user.email.toLowerCase();
   const el=document.createElement('div');el.id='profil';el.hidden=true;el.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Profil">
    <div class="ph"><span class="av big">${avatar(nm)}</span><div><b>${nm}</b><small>Twój profil</small></div><button type="button" class="x" id="pClose" aria-label="Zamknij">✕</button></div>
-   <h3>Powiadomienia</h3>
-   <div class="prow"><span><b>Na tym urządzeniu</b><small id="pState">sprawdzam…</small></span><button type="button" id="pPush" class="pri">Włącz</button></div>
-   <label class="prow"><span><b>Godzina przypomnienia</b><small>dzień przed terminem</small></span><select id="pHour">${Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}">${h}:00</option>`).join('')}</select></label>
-   <div class="ptypes">${TYPES.map(([k,l])=>`<label><input type="checkbox" data-ptype="${k}" checked><span>${l}</span></label>`).join('')}</div>
-   <button type="button" id="pTest">Wyślij próbne powiadomienie</button>
-   <p class="pnote" id="pIos" hidden>Na iPhonie powiadomienia działają po dodaniu Domku do ekranu początkowego: w Safari Udostępnij → „Do ekranu początkowego”, potem otwórz Domek z ikony.</p>
-   <h3>Mój tydzień</h3>
-   <p class="pnote">Kiedy pracujesz i czym dojeżdżasz. Jeśli jedziesz pociągiem z Sulęcinka, a on się spóźni albo zostanie odwołany, dostaniesz powiadomienie (trzeba je włączyć wyżej).</p>
-   <div class="pplan" id="pPlan"></div>
-   <h3>Wygląd</h3>
-   <label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1 grudnia – 6 stycznia)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label>
-   <button type="button" id="pOut" class="pout">Wyloguj</button></div>`;
+   <div class="ptabs" role="tablist"><button type="button" role="tab" data-ptab="tydzien">Mój tydzień</button><button type="button" role="tab" data-ptab="powiad">Powiadomienia</button><button type="button" role="tab" data-ptab="konto">Konto</button></div>
+   <section data-pt="tydzien"><p class="pnote">Stuknij dzień i ustaw, kiedy pracujesz i czym jedziesz. Gdy Twój pociąg się spóźni albo zostanie odwołany, dostaniesz powiadomienie.</p><div id="pPlan" class="pplan"></div></section>
+   <section data-pt="powiad" hidden>
+    <div class="card"><div class="prow"><span><b>Na tym urządzeniu</b><small id="pState">sprawdzam…</small></span><button type="button" id="pPush" class="pri">Włącz</button></div>
+     <p class="pnote" id="pIos" hidden>Na iPhonie powiadomienia działają po dodaniu Domku do ekranu początkowego: w Safari Udostępnij → „Do ekranu początkowego”, potem otwórz Domek z ikony.</p>
+     <button type="button" id="pTest">Wyślij próbne powiadomienie</button></div>
+    <div class="card"><h4><svg aria-hidden="true"><use href="#train"/></svg>Pociągi</h4><p class="pnote">Opóźnienia i odwołania pociągów z zakładki „Mój tydzień”, od godziny przed odjazdem. Działa, gdy powiadomienia są włączone.</p></div>
+    <div class="card"><h4><svg aria-hidden="true"><use href="#cal"/></svg>Przypomnienia o terminach</h4>
+     <label class="prow"><span><b>O której</b><small>dzień przed terminem</small></span><select id="pHour">${Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}">${h}:00</option>`).join('')}</select></label>
+     <div class="ptypes">${TYPES.map(([k,l])=>`<label><span>${l}</span><input type="checkbox" class="sw" data-ptype="${k}" checked></label>`).join('')}</div></div>
+   </section>
+   <section data-pt="konto" hidden>
+    <div class="card"><label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1.12–6.01)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label></div>
+    <button type="button" id="pOut" class="pout">Wyloguj</button></section></div>`;
   document.body.append(el);
-  const open=()=>{planInit(email);el.hidden=false},close=()=>{el.hidden=true};
+  const tab=t=>{try{localStorage.setItem('domek-ptab',t)}catch{}el.querySelectorAll('[data-ptab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ptab===t));el.querySelectorAll('[data-pt]').forEach(x=>x.hidden=x.dataset.pt!==t)};
+  el.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>tab(b.dataset.ptab));
+  const open=()=>{let t='tydzien';try{t=localStorage.getItem('domek-ptab')||t}catch{}tab(t);planInit(email);el.hidden=false},close=()=>{el.hidden=true};
   $('who').onclick=open;$('who').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   $('pClose').onclick=close;el.onclick=e=>{if(e.target===el)close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   $('pOut').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>location.reload());
@@ -1064,35 +1084,40 @@ async function profileInit(sb,session,nm){
   $('pTest').onclick=async()=>{const r=await call('test');toast(r.sent?'Wysłane, sprawdź telefon.':'Nie udało się wysłać.')};
 }
 // weekly commute plan, one domek_docs row per person (coll 'plany': who, days{0..6: on,start,end,how,tam,powrot}); domek-pociagi cron pushes when a planned train is late
-const HOW=[['pociag','Pociąg','train'],['auto','Samochód','car'],['autobus','Autobus','brief'],['rower','Rower','brief'],['pieszo','Pieszo','brief'],['zdalnie','Z domu','home']];
+const HOW=[['pociag','Pociąg','train'],['auto','Samochód','car'],['autobus','Autobus','bus'],['rower','Rower','bike'],['pieszo','Pieszo','walk'],['zdalnie','Z domu','home']];
 const WEEK=[1,2,3,4,5,6,0];
 let rozklad=null;
 const trainOpts=(w,leg,d)=>{const list=(rozklad?.days?.[w]||[]).filter(t=>leg==='tam'?!d.start||t.hm<d.start:!d.end||t.hm>d.end),cur=d[leg]||'';
   const grp=(dir,lbl)=>{const o=list.filter(t=>t.dir===dir);return o.length?`<optgroup label="${lbl}">${o.map(t=>{const v=dir+'|'+t.hm;return `<option value="${v}"${v===cur?' selected':''}>${t.hm.replace(/^0/,'')} ${leg==='tam'?'→ '+esc(t.to):'← z '+esc(t.from)} (${esc(t.num)})</option>`}).join('')}</optgroup>`:''};
   const known=list.some(t=>t.dir+'|'+t.hm===cur);
-  return `<option value="">${rozklad?'— wybierz —':'wczytuję rozkład…'}</option>`+(cur&&!known?`<option value="${esc(cur)}" selected>${esc(cur.split('|')[1])} (zapisany)</option>`:'')+
+  return `<option value="">${rozklad?'Nie wybrano':'wczytuję rozkład…'}</option>`+(cur&&!known?`<option value="${esc(cur)}" selected>${esc(cur.split('|')[1])} (zapisany)</option>`:'')+
     (leg==='tam'?grp('poznan','do Poznania')+grp('jarocin','do Jarocina'):grp('jarocin','z Poznania (do Jarocina)')+grp('poznan','z Jarocina (do Poznania)'))};
-const daySum=d=>{if(!d.on)return 'wolne';const h=HOW.find(x=>x[0]===d.how),t=s=>s?s.split('|')[1].replace(/^0/,''):'';
-  return [(d.start||'?')+'–'+(d.end||'?'),h?.[1].toLowerCase(),d.how==='pociag'&&d.tam?t(d.tam)+(d.powrot?', powrót '+t(d.powrot):''):''].filter(Boolean).join(' · ')};
+const hh=t=>t?t.replace(/^0/,'').replace(/:00$/,''):'?';
 function planInit(email){
   const box=$('pPlan');if(!box||box.contains(document.activeElement))return;
   const mine=state.plany.find(p=>p.who===email),days=JSON.parse(JSON.stringify(mine?.days||{}));
-  const row=w=>{const d=days[w]||{},h=HOW.find(x=>x[0]===d.how);return `<details class="pday${d.on?' on':''}" data-w="${w}"><summary><b>${DAYS[w]}</b><span>${esc(daySum(d))}</span>${d.on&&h?`<svg aria-hidden="true"><use href="#${h[2]}"/></svg>`:''}</summary>
-   <div class="pbody"><label class="pchk"><input type="checkbox" data-f="on"${d.on?' checked':''}> Pracuję w ${DAYS_L[w].replace(/a$/,'ę')}</label>
-   <div class="pgrid" ${d.on?'':'hidden'}><label>Zaczynam<input type="time" data-f="start" value="${esc(d.start||'')}"></label><label>Kończę<input type="time" data-f="end" value="${esc(d.end||'')}"></label>
-    <label>Dojazd<select data-f="how"><option value="">—</option>${HOW.map(([k,l])=>`<option value="${k}"${k===d.how?' selected':''}>${l}</option>`).join('')}</select></label></div>
-   <div class="pgrid ptr" ${d.on&&d.how==='pociag'?'':'hidden'}><label>Pociąg do pracy (odjazd z Sulęcinka)<select data-f="tam">${trainOpts(w,'tam',d)}</select></label><label>Pociąg powrotny (przyjazd do Sulęcinka)<select data-f="powrot">${trainOpts(w,'powrot',d)}</select></label></div>
-   ${w===1?'<button type="button" class="pcopy" data-copy>Ustaw tak samo wtorek–piątek</button>':''}</div></details>`};
-  const paint=()=>{const op=[...box.querySelectorAll('details[open]')].map(x=>x.dataset.w);box.innerHTML=WEEK.map(row).join('');op.forEach(w=>box.querySelector(`[data-w="${w}"]`).open=true)};
+  let sel=new Date().getDay();
+  const tile=w=>{const d=days[w]||{},h=HOW.find(x=>x[0]===d.how);return `<button type="button" data-day="${w}" aria-pressed="${w===sel}" class="${d.on?'':'off'}" aria-label="${DAYS_L[w]}"><b>${DAYS[w]}</b>${d.on?(h?`<svg aria-hidden="true"><use href="#${h[2]}"/></svg>`:'<i>•</i>')+`<span>${hh(d.start)}–${hh(d.end)}</span>`:'<i>—</i><span>wolne</span>'}</button>`};
+  const edit=w=>{const d=days[w]||{};return `<div class="pedit"><div class="dt"><b>${DAYS_L[w][0].toUpperCase()+DAYS_L[w].slice(1)}</b><label>Pracuję<input type="checkbox" class="sw" data-f="on"${d.on?' checked':''}></label></div>`+
+   (!d.on?'<p class="pnote">Wolne. W tym dniu niczego nie sprawdzam.</p>':
+   `<div class="pf"><span>Godziny pracy</span><div class="ptimes"><input type="time" data-f="start" aria-label="Zaczynam" value="${esc(d.start||'')}"><span>–</span><input type="time" data-f="end" aria-label="Kończę" value="${esc(d.end||'')}"></div></div>
+    <div class="pf"><span>Jak dojeżdżasz?</span><div class="phow">${HOW.map(([k,l,ic])=>`<button type="button" data-how="${k}" aria-pressed="${k===d.how}"><svg aria-hidden="true"><use href="#${ic}"/></svg>${l}</button>`).join('')}</div></div>`+
+   (d.how==='pociag'?`<div class="card ptrain"><h4><svg aria-hidden="true"><use href="#train"/></svg>Twoje pociągi</h4>
+    <label class="pf"><span>Do pracy <small>odjazd z Sulęcinka</small></span><select data-f="tam">${trainOpts(w,'tam',d)}</select></label>
+    <label class="pf"><span>Z powrotem <small>przyjazd do Sulęcinka</small></span><select data-f="powrot">${trainOpts(w,'powrot',d)}</select></label></div>`:''))+
+   (w>=1&&w<=5?`<button type="button" class="pcopy" data-copy>Ustaw tak samo cały tydzień roboczy (pn–pt)</button>`:'')+'</div>'};
+  const paint=()=>{box.innerHTML=`<div class="pweek">${WEEK.map(tile).join('')}</div>`+edit(sel)};
   let chain=Promise.resolve(),tm;
   const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{chain=chain.then(()=>{const p=state.plany.find(x=>x.who===email);
     return (p?db.collection('plany').doc(p.id).update({days}):db.collection('plany').add({who:email,days}))}).catch(e=>toast('Nie udało się zapisać planu: '+(e.message||e)))},500)};
-  box.onchange=e=>{const f=e.target.dataset.f,det=e.target.closest('[data-w]');if(!f||!det)return;const w=+det.dataset.w,d=days[w]=days[w]||{};
+  box.onchange=e=>{const f=e.target.dataset.f;if(!f)return;const d=days[sel]=days[sel]||{};
     d[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;
-    if(f==='on'&&d.on&&!d.start){const prev=days[WEEK[(WEEK.indexOf(w)+6)%7]];if(prev?.on)Object.assign(d,{start:prev.start,end:prev.end,how:prev.how,tam:prev.tam,powrot:prev.powrot})}
-    if(f!=='tam'&&f!=='powrot'){paint();box.querySelector(`[data-w="${w}"] [data-f="${f}"]`)?.focus()}else det.querySelector('summary>span').textContent=daySum(d);
-    save()};
-  box.onclick=e=>{if(!e.target.closest('[data-copy]'))return;for(const w of [2,3,4,5])days[w]={...days[1]};paint();save();toast('Skopiowano poniedziałek na wtorek–piątek.')};
+    if(f==='on'&&d.on&&!d.start){const prev=days[WEEK[(WEEK.indexOf(sel)+6)%7]];if(prev?.on)Object.assign(d,{start:prev.start,end:prev.end,how:prev.how,tam:prev.tam,powrot:prev.powrot})}
+    paint();box.querySelector(`[data-f="${f}"]`)?.focus();save()};
+  box.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.day){sel=+t.dataset.day;paint();return}
+    if(t.dataset.how){const d=days[sel]=days[sel]||{};d.how=t.dataset.how;paint();save();return}
+    if(t.hasAttribute('data-copy')){for(const w of [1,2,3,4,5])if(w!==sel)days[w]={...days[sel]};paint();save();toast('Ustawione tak samo od poniedziałku do piątku.')}};
   paint();
   if(!rozklad)window.domekRozklad?.().then(r=>{if(r?.days){rozklad=r;if(!box.contains(document.activeElement))paint()}}).catch(()=>{});
 }
