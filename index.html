@@ -230,7 +230,15 @@ input,select,textarea{border:1px solid var(--edge);background:#fff}
  .tabs a.on{border:0;background:color-mix(in srgb,var(--hot) 12%,#fff)}
  .hico{width:40px;height:40px}
 }
-@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "p s" "q s" ". s" "t t";grid-template-rows:auto auto auto 1fr auto}#szybko{grid-area:q}#dzis>#hero{height:auto}#pogoda{grid-area:p}[data-tab=start]>.g2:has(#pogoda[hidden]){grid-template-areas:"h s" "q s" ". s" "t t";grid-template-rows:auto auto 1fr auto}}/* left column stacks at the top; the empty 1fr row absorbs the height of a long "Najbliższe sprawy" list */
+@media(min-width:760px){[data-tab=start]>.g2{grid-template-areas:"h s" "p s" "k s" "q s" ". s" "t t";grid-template-rows:auto auto auto auto 1fr auto}#szybko{grid-area:q}#dzis>#hero{height:auto}#pogoda{grid-area:p}#pociagi{grid-area:k}
+ [data-tab=start]>.g2:has(#pogoda[hidden]){grid-template-areas:"h s" "k s" "q s" ". s" "t t";grid-template-rows:auto auto auto 1fr auto}
+ [data-tab=start]>.g2:has(#pociagi[hidden]){grid-template-areas:"h s" "p s" "q s" ". s" "t t";grid-template-rows:auto auto auto 1fr auto}
+ [data-tab=start]>.g2:has(#pogoda[hidden]):has(#pociagi[hidden]){grid-template-areas:"h s" "q s" ". s" "t t";grid-template-rows:auto auto 1fr auto}}
+#pociagi{padding:10px 16px}#pociagi summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}#pociagi summary::-webkit-details-marker{display:none}#pociagi summary .em{font-size:28px;line-height:1}#pociagi summary .chev{width:20px;height:20px;transition:transform .2s;opacity:.6;flex:none}#pociagi details[open] .chev{transform:rotate(90deg)}
+#pociagi .dirs{display:grid;gap:2px;font-size:15px}#pociagi .dirs b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+#pociagi .late{color:#c2410c;font-weight:800}#pociagi .off{color:#b91c1c;font-weight:800}#pociagi .ok{color:#15803d;font-weight:800}
+#pociagi ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}#pociagi li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline;background:color-mix(in srgb,var(--hot) 6%,#fff);border-radius:12px;padding:6px 10px}
+#pociagi li>b{font-size:17px;font-variant-numeric:tabular-nums}#pociagi li.x>b{text-decoration:line-through;opacity:.6}#pociagi li .meta{font-size:12px}#pociagi .src{font-size:11px;opacity:.6;margin-top:6px}#pociagi .src a{color:inherit}/* left column stacks at the top; the empty 1fr row absorbs the height of a long "Najbliższe sprawy" list */
 #pogoda{padding:10px 16px}#pogoda summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}#pogoda summary::-webkit-details-marker{display:none}#pogoda summary .em{font-size:30px;line-height:1}#pogoda summary b{font-size:24px;font-weight:900}#pogoda summary .chev{width:20px;height:20px;transition:transform .2s;opacity:.6}#pogoda details[open] .chev{transform:rotate(90deg)}#pogoda .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center;font-size:14px}#pogoda .days div{background:color-mix(in srgb,var(--hot) 6%,#fff);border-radius:12px;padding:4px 2px}#pogoda .days .em{font-size:22px;display:block;margin:2px 0}#pogoda .days .meta{display:block;font-size:12px}#pogoda .src{font-size:11px;opacity:.6;margin-top:6px}#pogoda .src a{color:inherit}
 .tabs a{position:relative}
 .lnk{border:0;background:none;padding:0;min-height:0;color:var(--hot);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
@@ -497,6 +505,7 @@ button.bopen:not(.x):not(.nrow):not(.tile):not(.cd){width:100%;margin-top:12px;m
  <div class="tab" data-tab="start"><div class="g2">
   <div><section id="dzis"><div id="hero"></div></section>
    <section class="box" id="pogoda" hidden></section>
+   <section class="box" id="pociagi" hidden></section>
    <section class="box" id="szybko"><h2><span class="hi" style="--c:var(--k-zakupy,var(--hot))"><svg><use href="#cart"/></svg></span>Szybko dodaj</h2>
     <form class="add" id="qForm" style="margin:0"><input type="text" id="qName" placeholder="Do kupienia, np. chleb" aria-label="Do kupienia" autocomplete="off"><button class="pri">Dodaj</button></form>
     <div class="gos"><button type="button" data-go="rachunki"><svg><use href="#bill"/></svg>Rachunek</button><button type="button" data-go="kalendarz"><svg><use href="#cal"/></svg>Wydarzenie</button><button type="button" data-go="wywozy"><svg><use href="#bin"/></svg>Wywóz</button></div>
@@ -1055,7 +1064,8 @@ if(!window.supabase)fallback();else{
     $('who').setAttribute('role','button');$('who').tabIndex=0;$('who').title='Profil i powiadomienia';
     profileInit(sb,session,nm);
     window.domekImport=async url=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-recipe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session?.access_token},body:JSON.stringify({url})}).then(r=>r.json())};
-    if(db)return;db=sbDb(sb);pogoda();for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
+    window.domekPociagi=async()=>{const {data}=await sb.auth.getSession();return fetch(SB_URL+'/functions/v1/domek-pociagi',{method:'POST',headers:{Authorization:'Bearer '+data.session?.access_token}}).then(r=>r.json())};
+    if(db)return;db=sbDb(sb);pogoda();pociagi();for(const name of Object.keys(state))db.collection(name).onSnapshot(s=>{state[name]=s.docs.map(x=>({id:x.id,...x.data()}));render()});
   };
   sb.auth.getSession().then(({data})=>start(data.session));
   $('lForm').onsubmit=async e=>{e.preventDefault();$('lMsg').textContent='Loguję…';
@@ -1071,6 +1081,21 @@ async function pogoda(){ // Open-Meteo, no key; Sulęcinek coords. Stays hidden 
   $('pogoda').innerHTML=`<details${open?' open':''}><summary><span class="em" aria-hidden="true">${w(c.weather_code)[0]}</span><b>${t(c.temperature_2m)}</b><span class="grow">${w(c.weather_code)[1]} <span class="meta">· odczuwalna ${t(c.apparent_temperature)} · wiatr ${Math.round(c.wind_speed_10m)} m/s</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Prognoza na kolejne dni"><path d="m9 6 6 6-6 6"/></svg></summary>`+
     `<div class="days">${d.time.map((x,i)=>`<div><span class="meta">${x===TODAY?'dziś':DAYS[parse(x).getDay()]}</span><span class="em">${w(d.weather_code[i])[0]}</span><b>${t(d.temperature_2m_max[i])}</b><span class="meta">${t(d.temperature_2m_min[i])}</span>${d.precipitation_probability_max[i]>=30?`<span class="meta">💧${d.precipitation_probability_max[i]}%</span>`:''}</div>`).join('')}</div><div class="src"><a href="https://open-meteo.com/">Dane: Open-Meteo</a></div></details>`;
   $('pogoda').hidden=false}
+let pocTimer;
+async function pociagi(){ // PLK departures from Sulęcinek via edge function domek-pociagi (keeps the PLK key on the server). Stays hidden on error.
+  clearTimeout(pocTimer);pocTimer=setTimeout(pociagi,document.hidden?10*60e3:2*60e3);
+  const r=await window.domekPociagi?.().catch(()=>null);if(!r?.deps?.length)return;
+  const hm=t=>t.slice(11,16),esc=x=>String(x??'').replace(/[<&"]/g,c=>({'<':'&lt;','&':'&amp;','"':'&quot;'})[c]);
+  const tag=d=>d.cancelled?'<span class="off">odwołany</span>':d.delay>0?`<span class="late">+${d.delay} min</span>`:d.delay===0?'<span class="ok">o czasie</span>':'';
+  const day=d=>d.t.slice(0,10)===r.now.slice(0,10)?'':' jutro';
+  const next=dir=>r.deps.find(d=>d.dir===dir&&!d.cancelled);
+  const row=(dir,lbl)=>{const d=next(dir);return d?`<span>${lbl} <b>${hm(d.t)}</b>${day(d)} ${tag(d)}</span>`:''};
+  const open=$('pociagi').querySelector('details')?.open;
+  $('pociagi').innerHTML=`<details${open?' open':''}><summary><span class="em" aria-hidden="true">🚆</span><span class="grow dirs">${row('poznan','do Poznania')}${row('jarocin','do Jarocina')}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Kolejne odjazdy"><path d="m9 6 6 6-6 6"/></svg></summary>`+
+    `<ol>${r.deps.slice(0,8).map(d=>`<li class="${d.cancelled?'x':''}"><b>${hm(d.t)}</b><span>${esc(d.to)}${day(d)} ${tag(d)}</span><span class="meta">peron ${esc(d.peron)}</span><span></span><span class="meta">${esc(d.cat)} ${esc(d.num)}${d.name?' '+esc(d.name):''} · z ${esc(d.from)}</span></li>`).join('')}</ol>`+
+    `<div class="src">Odjazdy ze stacji Sulęcinek${r.live?'':' (tylko rozkład, brak danych o opóźnieniach)'} · <a href="https://pdp-api.plk-sa.pl/">Dane: PKP PLK</a></div></details>`;
+  $('pociagi').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.domekPociagi)pociagi()});
 function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=local(n);$('warn').hidden=false;$('warn').textContent='Nie udało się połączyć z bazą. Zmiany zostaną tylko w tej przeglądarce.';render()}
 }
 </script>
