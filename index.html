@@ -1318,9 +1318,7 @@ function build(T, V) {
   // ---------- variant A: komiksowa chatka ----------
   if (V === 'A') {
     camFit = { r: 4.0, y: 1.05, v: .6 };
-    const top = put(cyl(3.7, 3.7, .32, 64), 0x9fd39a, 0, -.16, 0); H.grass.push(top);
-    put(cyl(3.72, 3.3, .7, 64), 0xc99a6b, 0, -.67, 0);
-    put(cyl(3.3, 2.6, .35, 64), 0xa27a58, 0, -1.19, 0);
+    const top = put(new T.PlaneGeometry(600, 600), 0x9fd39a, 0, 0, 0, world, { r: [-Math.PI / 2, 0, 0], ink: false, cast: false }); H.grass.push(top);
     const house = grp(0, 0, -.2);
     put(box(2.6, .16, 2.2), 0xd6cfe6, 0, .08, 0, house);
     put(box(2.4, 1.6, 2.0), 0xfff6ea, 0, .96, 0, house);
@@ -1350,12 +1348,12 @@ function build(T, V) {
     // garden
     for (const [x, z, r] of [[.05, 1.75, .2], [-.12, 2.25, .18], [.1, 2.75, .2], [-.05, 3.25, .17]]) put(cyl(r, r, .04, 14), 0xd8d3e6, x, .02, z, world, { w: .015 });
     const pick = [];
-    for (let deg = 22; deg <= 158; deg += 6.8) { if (Math.abs(deg - 90) < 11) continue; const t = deg * Math.PI / 180; pick.push([Math.cos(t) * 3.35, Math.sin(t) * 3.35, t]) }
+    for (let x = -12; x <= 12.01; x += .3) { if (Math.abs(x) < .4) continue; pick.push([x, 2.35, Math.PI / 2]) }
     pick.forEach(([x, z, t], i) => {
       put(box(.09, .42, .05), 0xffffff, x, .21, z, world, { r: [0, -t + Math.PI / 2, 0], w: .015 });
       const n = pick[i + 1]; if (n && Math.hypot(n[0] - x, n[1] - z) < .5) for (const y of [.14, .3]) put(box(Math.hypot(n[0] - x, n[1] - z), .05, .03), 0xffffff, (x + n[0]) / 2, y, (z + n[1]) / 2, world, { r: [0, -Math.atan2(n[1] - z, n[0] - x), 0], w: .012 });
     });
-    pine(-2.2, -.9, 1.15); pine(-2.9, .3, .85, 0x5bb877); pine(2.5, -1.2, 1.0);
+    pine(-2.2, -.9, 1.15); pine(-2.9, .3, .85, 0x5bb877); pine(2.5, -1.2, 1.0); pine(-4.6, -2.2, 1.2); pine(4.8, -2.6, 1.1, 0x5bb877); roundTree(-5.8, .2, 1.1); roundTree(5.6, .6, 1.0); pine(-1.2, -4.5, 1.3); pine(1.6, -5, 1.2, 0x5bb877);
     roundTree(2.4, .5, 1.0);
     bush(-1.75, 1.35, 1); bush(1.6, 1.5, .9); bush(-.9, -1.9, .8, false);
     bin(-1.7, .45, .3);
@@ -1384,7 +1382,7 @@ function build(T, V) {
 
   const litM = new T.MeshBasicMaterial({ color: 0xffd66b });
   let wx = { snow: false, rain: false, cloud: false, night: false, smoke: true };
-  const cam = V === 'B' ? new T.OrthographicCamera(-1, 1, 1, -1, .1, 100) : new T.PerspectiveCamera(28, 2, .1, 100);
+  const cam = V === 'B' ? new T.OrthographicCamera(-1, 1, 1, -1, .1, 100) : new T.PerspectiveCamera(28, 2, .1, 400);
   return {
     scene, world, cam,
     frame(w, h) {
@@ -1394,7 +1392,7 @@ function build(T, V) {
         cam.position.set(9, 7.2, 9); cam.lookAt(0, .45, 0); cam.zoom = 1; cam.updateProjectionMatrix(); return;
       }
       cam.aspect = asp; const k = Math.tan(cam.fov / 2 * Math.PI / 180);
-      const d = Math.max((camFit.r * camFit.v) / k, camFit.r / (k * asp)); cam.position.set(0, camFit.y + d * .38, d); cam.lookAt(0, camFit.y, 0); cam.updateProjectionMatrix();
+      const d = Math.max((camFit.r * camFit.v) / k, camFit.r / (k * asp)); cam.position.set(0, camFit.y + d * .1, d); cam.lookAt(0, camFit.y + .2, 0); cam.updateProjectionMatrix();
     },
     setWx(o) {
       wx = { ...wx, ...o };
@@ -1411,7 +1409,7 @@ function build(T, V) {
       for (const [l, k] of H.lights) l.intensity = night ? k : 0;
     },
     update(t) {
-      world.rotation.y = V === 'B' ? t * .12 : Math.sin(t * .22) * .55;
+      world.rotation.y = -.3; // static 3/4 view (user asked: no rotation)
       smoke.forEach((s, i) => { const p = (t * .22 + i / 5) % 1; s.visible = wx.smoke; s.position.set(smokeAt.x + p * .5 + Math.sin(t + i) * .05, smokeAt.y + p * 1.6, smokeAt.z); s.scale.setScalar(.5 + p * 1.8); s.material.opacity = .9 * (1 - p) });
       for (let i = 0; i < N; i++) {
         const [a, b, c] = seed[i], x = (a - .5) * 11, z = (c - .5) * 7;
