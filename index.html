@@ -388,13 +388,32 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 .qa,.chip{min-height:42px}
 .hero .hnext,.hero .hnext b{font-size:15px}
 
-/* 3D domek na Starcie (Three.js, module at the end of the page) */
+/* Start: 2D domek (SVG, script after the main one) */
 #dzis{display:grid;gap:18px}
-#scena{position:relative;height:124px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:linear-gradient(#bfe6ff,#eef8ff);transition:background .6s}
-#scena.chmury{background:linear-gradient(#cfd7e6,#eef1f6)}
-#scena.noc{background:linear-gradient(#24214a,#5a4c8c)}
-#scena canvas{display:block;width:100%;height:100%}
+#scena{position:relative;height:124px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow)}
 @media(min-width:760px){#scena{height:140px}}
+#scena svg{display:block;width:100%;height:100%}
+#scena .ink{stroke:#2d2a32;stroke-width:2.2;stroke-linejoin:round}
+#scena .n1{stop-color:#a9dcff}#scena .n2{stop-color:#eef8ff}
+#scena.chmury .n1{stop-color:#c3d3ea}#scena.pochm .n1{stop-color:#b3bccd}#scena.pochm .n2{stop-color:#e9ecf2}
+#scena.noc .n1{stop-color:#1f1c44}#scena.noc .n2{stop-color:#57498a}
+#scena .w2{fill:#c4e6b8}#scena .w1{fill:#b0dca4}#scena .ziemia{fill:#9fd39a}
+#scena.snieg .w2{fill:#e9eef9}#scena.snieg .w1{fill:#f3f6fd}#scena.snieg .ziemia{fill:#fbfcff}
+#scena .sn,#scena .balwan,#scena .gw,#scena .ks,#scena .duzo,#scena .dym,#scena .swiatla,#scena .platki,#scena .krople{display:none}
+#scena.snieg :is(.sn,.balwan,.platki),#scena.noc :is(.gw,.ks),#scena.chmury .duzo,#scena.dymi .dym,#scena.swieci .swiatla,#scena.deszcz .krople{display:inline}
+#scena.noc .slo,#scena.pochm .slo{display:none}
+#scena .sz{fill:#9cd3f2}#scena .lamp{fill:#ffe9a8}#scena .okno{cursor:pointer}
+#scena .chm path{fill:#fff;stroke:#2d2a32;stroke-width:2.2}#scena.pochm .chm path{fill:#e6e9f0}#scena.noc .chm path{fill:#8a84b6}
+#scena .chm{animation:plyn var(--d) ease-in-out infinite alternate}@keyframes plyn{to{transform:translateX(70px)}}
+#scena .gw circle{fill:#fff;animation:migaj 3s ease-in-out infinite}@keyframes migaj{50%{opacity:.25}}
+#scena .pr{animation:krec 40s linear infinite}@keyframes krec{to{transform:rotate(360deg)}}
+#scena .dym circle{fill:#f4f2fa;stroke:#c9c3da;stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:dym 4s linear infinite}
+@keyframes dym{from{transform:translate(0,0) scale(.6);opacity:.95}to{transform:translate(16px,-34px) scale(2);opacity:0}}
+#scena .noc-z{fill:#16133d;opacity:0;pointer-events:none;transition:opacity .6s}#scena.noc .noc-z{opacity:.45}
+#scena .platki circle{animation:pada 8s linear infinite}@keyframes pada{to{transform:translate(12px,200px)}}
+#scena .krople path{animation:leje .8s linear infinite}@keyframes leje{to{transform:translate(-18px,200px)}}
+#scena .blysk{opacity:0;pointer-events:none}#scena.burza .blysk{animation:blysk 7s infinite}@keyframes blysk{0%,90%,94%,100%{opacity:0}91%,95%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){#scena *{animation:none!important}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -578,7 +597,7 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 </nav>
 <main class="pad"><div class="wrap">
  <div class="tab" data-tab="start"><div class="g2">
-  <div><section id="dzis"><div id="scena" hidden aria-hidden="true"><canvas></canvas></div><div id="hero"></div></section>
+  <div><section id="dzis"><div id="scena"></div><div id="hero"></div></section>
    <section class="box" id="pogoda" hidden></section>
    <section class="box" id="pociagi" hidden></section>
    <section class="box" id="szybko"><h2><span class="hi" style="--c:var(--k-zakupy,var(--hot))"><svg><use href="#cart"/></svg></span>Szybko dodaj</h2>
@@ -1224,218 +1243,64 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.do
 function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=local(n);$('warn').hidden=false;$('warn').textContent='Nie udało się połączyć z bazą. Zmiany zostaną tylko w tej przeglądarce.';render()}
 }
 </script>
-<script type="module">
-// Animated 3D cottage on Start (variant A "Komiksowa chatka"). Decorative: stays hidden if WebGL or the CDN fails.
-const box=document.getElementById('scena'),cv=box.querySelector('canvas');
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-const TJ='https://cdn.jsdelivr.net/npm/three@0.187.0/';let T=await import(TJ+'+esm').catch(()=>import(TJ+'build/three.module.js')).catch(()=>null);
-let R;try{R=T&&new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'})}catch{R=null}
-// Diorama for the Domek Start banner. build(T, variant) -> {scene, world, cam, frame(w,h), update(t), setWx(wx), sky(wx)}
-function build(T, V) {
-  const scene = new T.Scene(), world = new T.Group(); scene.add(world);
-  const INK = 0x2d2a32;
-  const grad = new T.DataTexture(new Uint8Array([150,150,150,255, 215,215,215,255, 255,255,255,255]), 3, 1);
-  grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
-  const inkM = new T.MeshBasicMaterial({ color: INK, side: T.BackSide });
-  const mat = c => new T.MeshToonMaterial({ color: c, gradientMap: grad });
-  const cache = {}; const m = c => typeof c === 'number' ? (cache[c] ||= mat(c)) : c;
-  // ink outline of constant width, from the geometry's bounding box (variant A only)
-  const outline = (mesh, w = .03) => {
-    const g = mesh.geometry; g.computeBoundingBox(); const b = g.boundingBox, s = new T.Vector3(), c = new T.Vector3();
-    b.getSize(s); b.getCenter(c);
-    const k = new T.Vector3(...['x','y','z'].map(a => s[a] > 1e-4 ? (s[a] + 2 * w / mesh.scale[a]) / s[a] : 1));
-    const h = new T.Mesh(g, inkM); h.scale.copy(k); h.position.set(c.x * (1 - k.x), c.y * (1 - k.y), c.z * (1 - k.z)); mesh.add(h); return mesh;
-  };
-  const put = (g, c, x, y, z, par = world, o = {}) => {
-    const mesh = new T.Mesh(g, m(c)); mesh.position.set(x, y, z);
-    if (o.r) mesh.rotation.set(...o.r); if (o.s) mesh.scale.set(...o.s);
-    mesh.castShadow = o.cast !== false; mesh.receiveShadow = true;
-    par.add(mesh); if (V === 'A' && o.ink !== false) outline(mesh, o.w ?? .028); return mesh;
-  };
-  const box = (w, h, d) => new T.BoxGeometry(w, h, d);
-  const cyl = (a, b, h, n = 20) => new T.CylinderGeometry(a, b, h, n);
-  const sph = (r, a = 16, b = 12) => new T.SphereGeometry(r, a, b);
-  const grp = (x, y, z, par = world, ry = 0) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; par.add(g); return g };
-  const glowM = c => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: .5 });
-
-  // weather-dependent handles
-  const H = { snowy: [], win: [], glow: [], lights: [], grass: [] };
-  let smokeAt = new T.Vector3(0, 3, 0), camFit = { r: 4, y: 1, v: .78 };
-
-  // ---------- shared pieces ----------
-  const windowA = (par, x, y, z, ry = 0, shutters = true) => {
-    const g = grp(x, y, z, par, ry);
-    put(box(.62, .58, .06), 0xffffff, 0, 0, 0, g);
-    const gl = put(box(.48, .44, .05), 0x9cd3f2, 0, 0, .025, g, { ink: false }); H.win.push(gl);
-    put(box(.04, .44, .03), 0xffffff, 0, 0, .06, g, { ink: false }); put(box(.48, .04, .03), 0xffffff, 0, 0, .06, g, { ink: false });
-    put(box(.74, .06, .16), 0xffffff, 0, -.32, .06, g);
-    put(box(.62, .13, .13), 0xb9825a, 0, -.42, .1, g);
-    [[-.22, 0xff7aa8], [-.07, 0xffd166], [.08, 0xb79cff], [.22, 0xff7aa8]].forEach(([fx, c]) => put(sph(.065, 8, 6), c, fx, -.33, .12, g, { w: .015 }));
-    if (shutters) for (const sx of [-.42, .42]) { put(box(.16, .58, .04), 0x7cc9a9, sx, 0, .0, g); put(box(.1, .02, .02), 0x5fae8e, sx, .12, .03, g, { ink: false }); put(box(.1, .02, .02), 0x5fae8e, sx, -.12, .03, g, { ink: false }) }
-    return g;
-  };
-  const pine = (x, z, s, col = 0x4faa6b, snowTips = false) => {
-    const g = grp(x, 0, z); g.scale.setScalar(s);
-    put(cyl(.08, .11, .45, 8), 0x9b6a48, 0, .22, 0, g);
-    [[.62, .7, .55], [.48, .6, .95], [.32, .5, 1.3]].forEach(([r, h, y], i) => {
-      put(new T.ConeGeometry(r, h, V === 'B' ? 6 : 12), i % 2 ? col : (col & 0xfefefe) + 0x060c06, 0, y, 0, g);
-      if (snowTips) { const sn = put(new T.ConeGeometry(r * .55, h * .42, V === 'B' ? 6 : 12), 0xfbfcff, 0, y + h * .3, 0, g); H.snowy.push(sn) }
-    });
-    return g;
-  };
-  const roundTree = (x, z, s) => {
-    const g = grp(x, 0, z); g.scale.setScalar(s);
-    put(cyl(.08, .12, .7, 8), 0x9b6a48, 0, .35, 0, g);
-    const F = V === 'B' ? r => new T.IcosahedronGeometry(r, 0) : r => sph(r);
-    [[0, 1.05, 0, .5, 0x7ccf7a], [.3, .85, .1, .36, 0x6cc070], [-.3, .9, -.05, .38, 0x86d684], [0, .82, .3, .32, 0x74c874]].forEach(([a, b, c, r, col]) => put(F(r), col, a, b, c, g));
-    return g;
-  };
-  const bush = (x, z, s, flowers = true) => {
-    const g = grp(x, 0, z); g.scale.setScalar(s);
-    const F = V === 'B' ? r => new T.IcosahedronGeometry(r, 0) : r => sph(r);
-    [[0, .2, 0, .3], [.25, .15, .05, .22], [-.24, .14, 0, .22]].forEach(([a, b, c, r]) => put(F(r), 0x6cbf74, a, b, c, g));
-    if (flowers) [[.1, .42, .15, 0xff7aa8], [-.15, .36, .18, 0xffd166], [.3, .3, .15, 0xffffff], [-.32, .27, .1, 0xb79cff]].forEach(([a, b, c, col]) => put(sph(.05, 8, 6), col, a, b, c, g, { w: .012 }));
-    return g;
-  };
-  const roof = (par, hw, rise, baseY, depth, th, ov, col, snowCol = 0xfbfcff, lines) => {
-    const a = Math.atan2(rise, hw), L = Math.hypot(hw, rise) + ov, out = [];
-    for (const sd of [-1, 1]) {
-      const sl = put(box(L, th, depth), col, sd * (hw / 2 + Math.sin(a) * th / 2 + Math.cos(a) * ov / 2), baseY + rise / 2 + Math.cos(a) * th / 2 - Math.sin(a) * ov / 2, 0, par, { r: [0, 0, -sd * a] });
-      if (lines) for (const lx of [-.62, -.22, .18, .58]) put(box(.07, .05, depth + .02), lines, lx * L / 1.88, th / 2 + .015, 0, sl, { ink: false, cast: false });
-      const sn = put(box(L * .94, .07, depth * .97), snowCol, -sd * 0 + (sd < 0 ? -1 : 1) * 0, th / 2 + .045, 0, sl, { w: .018 }); H.snowy.push(sn);
-      out.push(sl);
-    }
-    return out;
-  };
-  const bin = (x, z, ry = 0) => {
-    const g = grp(x, 0, z, world, ry);
-    put(box(.34, .48, .34), 0x5aa9e6, 0, .3, 0, g); put(box(.38, .05, .4), 0x3d8fd0, 0, .56, -.01, g);
-    for (const s of [-.13, .13]) put(cyl(.06, .06, .05, 12), 0x3a3646, s, .06, -.17, g, { r: [0, 0, Math.PI / 2] });
-    return g;
-  };
-  const rock = (x, z, s, col = 0xbdb6cf) => put(new T.DodecahedronGeometry(.18 * s, 0), col, x, .08 * s, z, world, { r: [.3, x, .2], s: [1, .7, 1] });
-
-  // ---------- variant A: komiksowa chatka ----------
-  if (V === 'A') {
-    camFit = { r: 4.0, y: 1.05, v: .6 };
-    const top = put(new T.PlaneGeometry(600, 600), 0x9fd39a, 0, 0, 0, world, { r: [-Math.PI / 2, 0, 0], ink: false, cast: false }); H.grass.push(top);
-    const house = grp(0, 0, -.2);
-    put(box(2.6, .16, 2.2), 0xd6cfe6, 0, .08, 0, house);
-    put(box(2.4, 1.6, 2.0), 0xfff6ea, 0, .96, 0, house);
-    for (const [x, z] of [[-1.2, 1], [1.2, 1], [-1.2, -1], [1.2, -1]]) put(box(.13, 1.6, .13), 0xffffff, x, .96, z, house);
-    const tri = new T.Shape([new T.Vector2(-1.2, 0), new T.Vector2(1.2, 0), new T.Vector2(0, 1.0)]);
-    const gab = new T.ExtrudeGeometry(tri, { depth: 2.0, bevelEnabled: false }); gab.translate(0, 0, -1.0);
-    put(gab, 0xfff6ea, 0, 1.76, 0, house);
-    roof(house, 1.2, 1.0, 1.76, 2.45, .13, .34, 0xff8f7a, 0xfbfcff, 0xe9705c);
-    put(cyl(.09, .09, 2.5, 12), 0xe9705c, 0, 2.84, 0, house, { r: [Math.PI / 2, 0, 0] });
-    put(box(.42, .95, .42), 0xd9776a, .68, 2.65, -.45, house);
-    put(box(.52, .1, .52), 0x8f8aa3, .68, 3.15, -.45, house);
-    for (const y of [2.4, 2.62, 2.84]) put(box(.43, .025, .43), 0xc0645a, .68, y, -.45, house, { ink: false, cast: false });
-    smokeAt.set(.68, 3.25, -.65);
-    // door
-    put(box(.74, 1.08, .06), 0xffffff, 0, .7, 1.02, house);
-    put(box(.58, .98, .06), 0x8b5cf6, 0, .66, 1.05, house);
-    put(box(.42, .34, .02), 0x7646e0, 0, .86, 1.09, house, { ink: false }); put(box(.42, .3, .02), 0x7646e0, 0, .42, 1.09, house, { ink: false });
-    put(sph(.045, 10, 8), 0xffd166, .2, .64, 1.1, house, { w: .012 });
-    put(box(.95, .07, .45), 0xff8f7a, 0, 1.38, 1.18, house, { r: [.25, 0, 0] });
-    put(box(1.0, .12, .4), 0xd6cfe6, 0, .06, 1.3, house);
-    const lamp = put(box(.12, .18, .12), 0xffd166, .5, 1.1, 1.08, house, { w: .02 }); H.glow.push(lamp);
-    windowA(house, -.75, 1.05, 1.0); windowA(house, .75, 1.05, 1.0);
-    windowA(house, 1.2, 1.05, 0, Math.PI / 2); windowA(house, -1.2, 1.05, 0, -Math.PI / 2);
-    windowA(house, -.55, 1.05, -1.0, Math.PI, false); windowA(house, .55, 1.05, -1.0, Math.PI, false);
-    put(new T.TorusGeometry(.17, .04, 8, 24), 0xffffff, 0, 2.15, 1.02, house);
-    const att = put(new T.CircleGeometry(.16, 24), 0x9cd3f2, 0, 2.15, 1.01, house, { ink: false }); H.win.push(att);
-    // garden
-    for (const [x, z, r] of [[.05, 1.75, .2], [-.12, 2.25, .18], [.1, 2.75, .2], [-.05, 3.25, .17]]) put(cyl(r, r, .04, 14), 0xd8d3e6, x, .02, z, world, { w: .015 });
-    const pick = [];
-    for (let x = -12; x <= 12.01; x += .3) { if (Math.abs(x) < .4) continue; pick.push([x, 2.35, Math.PI / 2]) }
-    pick.forEach(([x, z, t], i) => {
-      put(box(.09, .42, .05), 0xffffff, x, .21, z, world, { r: [0, -t + Math.PI / 2, 0], w: .015 });
-      const n = pick[i + 1]; if (n && Math.hypot(n[0] - x, n[1] - z) < .5) for (const y of [.14, .3]) put(box(Math.hypot(n[0] - x, n[1] - z), .05, .03), 0xffffff, (x + n[0]) / 2, y, (z + n[1]) / 2, world, { r: [0, -Math.atan2(n[1] - z, n[0] - x), 0], w: .012 });
-    });
-    pine(-2.2, -.9, 1.15); pine(-2.9, .3, .85, 0x5bb877); pine(2.5, -1.2, 1.0); pine(-4.6, -2.2, 1.2); pine(4.8, -2.6, 1.1, 0x5bb877); roundTree(-5.8, .2, 1.1); roundTree(5.6, .6, 1.0); pine(-1.2, -4.5, 1.3); pine(1.6, -5, 1.2, 0x5bb877);
-    roundTree(2.4, .5, 1.0);
-    bush(-1.75, 1.35, 1); bush(1.6, 1.5, .9); bush(-.9, -1.9, .8, false);
-    bin(-1.7, .45, .3);
-    const mb = grp(.75, 0, 2.6); put(cyl(.04, .04, .6, 8), 0x9b6a48, 0, .3, 0, mb); put(box(.22, .18, .3), 0xff8f7a, 0, .66, 0, mb); put(box(.03, .16, .03), 0xffd166, .13, .72, .06, mb, { w: .01 });
-    rock(1.9, 2.2, 1.2); rock(-2.3, 2.1, .9); rock(2.9, -.3, .8);
-    const sm = grp(-2.5, 0, 1.5); H.snowy.push(sm);
-    put(sph(.28), 0xfbfcff, 0, .26, 0, sm); put(sph(.2), 0xfbfcff, 0, .66, 0, sm); put(sph(.14), 0xfbfcff, 0, .96, 0, sm);
-    put(new T.ConeGeometry(.04, .2, 8), 0xff9a3c, 0, .96, .18, sm, { r: [Math.PI / 2, 0, 0], w: .01 });
-  }
-
-  // ---------- lights ----------
-  const hemi = new T.HemisphereLight(0xffffff, 0xb9a8e0, V === 'A' ? 1.5 : 1.2); scene.add(hemi);
-  const sun = new T.DirectionalLight(0xffffff, V === 'A' ? 1.9 : 2.4); sun.position.set(4, 7, 5); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 }); sun.shadow.bias = -.0008; sun.shadow.radius = 3;
-  scene.add(sun);
-
-  // ---------- particles, smoke ----------
-  const N = 320, pos = new Float32Array(N * 3), rpos = new Float32Array(N * 6), seed = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random()]);
-  const dot = document.createElement('canvas'); dot.width = dot.height = 32; { const g = dot.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 16, 12, 0, 7); g.fill(); if (V === 'A') { g.strokeStyle = '#8f9cc4'; g.lineWidth = 3; g.stroke() } }
-  const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
-  const snowP = new T.Points(pg, new T.PointsMaterial({ size: .16, map: new T.CanvasTexture(dot), transparent: true, depthWrite: false }));
-  const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(rpos, 3));
-  const rainL = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0x6f95c9, transparent: true, opacity: .7 }));
-  snowP.frustumCulled = rainL.frustumCulled = false; scene.add(snowP, rainL);
-  const smoke = [0, 1, 2, 3, 4].map(() => { const s = new T.Mesh(sph(.13, 12, 10), new T.MeshLambertMaterial({ color: 0xf4f2fa, transparent: true })); world.add(s); return s });
-
-  const litM = new T.MeshBasicMaterial({ color: 0xffd66b });
-  let wx = { snow: false, rain: false, cloud: false, night: false, smoke: true };
-  const cam = V === 'B' ? new T.OrthographicCamera(-1, 1, 1, -1, .1, 100) : new T.PerspectiveCamera(28, 2, .1, 400);
-  return {
-    scene, world, cam,
-    frame(w, h) {
-      const asp = w / h;
-      if (V === 'B') {
-        const hh = Math.max(3.05, 5.3 / asp); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh, bottom: -hh });
-        cam.position.set(9, 7.2, 9); cam.lookAt(0, .45, 0); cam.zoom = 1; cam.updateProjectionMatrix(); return;
-      }
-      cam.aspect = asp; const k = Math.tan(cam.fov / 2 * Math.PI / 180);
-      const d = Math.max((camFit.r * camFit.v) / k, camFit.r / (k * asp)); cam.position.set(0, camFit.y + d * .1, d); cam.lookAt(0, camFit.y + .2, 0); cam.updateProjectionMatrix();
-    },
-    setWx(o) {
-      wx = { ...wx, ...o };
-      for (const s of H.snowy) s.visible = wx.snow;
-      for (const g of H.grass) g.material = m(wx.snow ? 0xf3f6ff : (V === 'B' ? 0xa9d98f : V === 'C' ? 0xa7d7a0 : 0x9fd39a));
-      snowP.visible = wx.snow; rainL.visible = wx.rain;
-      const night = wx.night;
-      hemi.intensity = (V === 'A' ? 1.5 : 1.2) * (night ? .45 : wx.cloud ? .85 : 1);
-      hemi.color.set(night ? 0x8f8ad8 : 0xffffff);
-      sun.intensity = (V === 'A' ? 1.9 : 2.4) * (night ? .25 : wx.cloud ? .45 : 1); sun.color.set(night ? 0x9fb4ff : 0xfff4e0);
-      for (const w of H.win) { if (w.material.emissive?.getHex()) w.material.emissiveIntensity = night ? 1.6 : V === 'C' ? .35 : 0; else w.material = night ? litM : m(0x9cd3f2) }
-      if (V === 'A') for (const g of H.glow) g.material = night ? litM : m(0xffd166);
-      for (const g of H.glow) if (g.material.emissive) g.material.emissiveIntensity = night ? 2 : .6;
-      for (const [l, k] of H.lights) l.intensity = night ? k : 0;
-    },
-    update(t) {
-      world.rotation.y = -.3; // static 3/4 view (user asked: no rotation)
-      smoke.forEach((s, i) => { const p = (t * .22 + i / 5) % 1; s.visible = wx.smoke; s.position.set(smokeAt.x + p * .5 + Math.sin(t + i) * .05, smokeAt.y + p * 1.6, smokeAt.z); s.scale.setScalar(.5 + p * 1.8); s.material.opacity = .9 * (1 - p) });
-      for (let i = 0; i < N; i++) {
-        const [a, b, c] = seed[i], x = (a - .5) * 11, z = (c - .5) * 7;
-        if (wx.snow) pos.set([x + Math.sin(t * .8 + i) * .15, 5 - ((b * 5.5 + t * (.35 + c * .25)) % 5.5), z], i * 3);
-        if (wx.rain) { const y = 5 - ((b * 5.5 + t * 4.5) % 5.5); rpos.set([x, y, z, x - .03, y + .25, z], i * 6) }
-      }
-      pg.attributes.position.needsUpdate = rg.attributes.position.needsUpdate = true;
-    },
-  };
-}
-
-if(R){
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
-const S=build(T,'A');
-const setWx=()=>{const c=window.domekPogoda;if(!c)return;const k=c.weather_code;
-  const wx={snow:[71,73,75,77,85,86].includes(k),rain:(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95,cloud:k>=2,night:c.is_day===0,smoke:c.temperature_2m<12};
-  box.className=wx.night?'noc':wx.cloud?'chmury':'';S.setWx(wx);draw()};
-let t=3,last=0,vis=false,raf=0;
-const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);S.frame(w,h)};
-const draw=()=>{S.update(t);R.render(S.scene,S.cam)};
-addEventListener('domek-pogoda',setWx);
-const loop=now=>{raf=0;if(!vis||document.hidden)return;raf=requestAnimationFrame(loop);if(now-last<33)return;t+=Math.min(now-last,100)/1000;last=now;draw()};
-const go=()=>{if(still.matches){draw();return}if(!raf&&vis&&!document.hidden){last=performance.now();raf=requestAnimationFrame(loop)}};
-new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(box);
-new ResizeObserver(()=>{fit();draw()}).observe(box);
-document.addEventListener('visibilitychange',go);still.addEventListener?.('change',go);
-box.hidden=false;S.setWx({});fit();setWx();draw();go();
+<script>
+// Start: 2D illustrated house (SVG, Komiks style). Day/night and weather come from #pogoda (window.domekPogoda + 'domek-pogoda' event); tap a window to switch the lights.
+{
+const box=document.getElementById('scena'),rnd=(a,b)=>a+Math.random()*(b-a),f=n=>n.toFixed(1);
+const pine=(x,y,s,c='#5fb36a')=>`<g class="drz" transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-8" width="6" height="10" fill="#9b6a48"/><path d="M0-58 13-36H6L18-20H8L22-6H-22L-8-20H-18L-6-36H-13Z" fill="${c}"/><path class="sn" d="M0-58 8-44 3-42-1-45-5-42-8-44ZM-11-21-6-26 0-23 6-26 12-21 8-20-18-20Z" fill="#fff"/></g>`;
+const tree=(x,y,s)=>`<g class="drz" transform="translate(${x} ${y}) scale(${s})"><path d="M-3 0V-22H3V0Z" fill="#9b6a48"/><path d="M-20-24C-27-28-24-42-14-42-12-52 2-56 9-48 19-50 26-40 21-31 25-22 15-15 7-19 0-13-12-15-14-21-18-19-21-22-20-24Z" fill="#7ccf7a"/><path d="M-6-40C-2-44 6-44 9-40" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/><path class="sn" d="M-14-42C-12-52 2-56 9-48 15-50 20-46 21-42 14-45 4-46-2-44Z" fill="#fff"/></g>`;
+const bush=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-16 0C-22-2-20-14-11-12-9-20 4-21 7-13 16-15 20-4 14 0Z" fill="#6cbf74"/><g stroke-width="1.2"><circle cx="-8" cy="-9" r="2.4" fill="#ff7aa8"/><circle cx="2" cy="-14" r="2.4" fill="#ffd166"/><circle cx="9" cy="-6" r="2.4" fill="#fff"/></g></g>`;
+const cloud=(x,y,s,d)=>`<g class="chm" style="--d:${d}s"><path transform="translate(${x} ${y}) scale(${s})" d="M-30 8C-40 8-40-6-28-6-28-18-10-22-4-12 0-24 22-24 24-8 36-10 40 8 28 8Z" fill="#fff"/></g>`;
+let pick='';for(let x=96;x<=706;x+=9)if(x<380||x>420)pick+=`<path d="M${x} 162V146l3-4 3 4V162Z"/>`;
+let stars='';for(let i=0;i<26;i++)stars+=`<circle cx="${f(rnd(10,790))}" cy="${f(rnd(6,80))}" r="${f(rnd(.8,1.8))}" style="animation-delay:-${f(rnd(0,3))}s"/>`;
+let snow='',rain='';for(let i=0;i<70;i++){snow+=`<circle cx="${f(rnd(0,800))}" cy="${f(rnd(-10,170))}" r="${f(rnd(1.4,2.8))}" style="animation-duration:${f(rnd(5,10))}s;animation-delay:-${f(rnd(0,10))}s"/>`;rain+=`<path d="M${f(rnd(0,820))} ${f(rnd(-20,170))}l-3 10" style="animation-duration:${f(rnd(.6,.9))}s;animation-delay:-${f(rnd(0,1))}s"/>`}
+const win=(x,id)=>`<g class="okno" data-w="${id}"><rect x="${x}" y="100" width="26" height="22" rx="1.5" class="sz"/><path d="M${x+13} 100v22M${x} 111h26" stroke="#fff" stroke-width="2.4"/><rect x="${x}" y="100" width="26" height="22" rx="1.5" fill="none"/></g>`;
+box.innerHTML=`<svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Domek">
+<defs><linearGradient id="nb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="n1"/><stop offset="1" class="n2"/></linearGradient>
+<radialGradient id="poswiata"><stop offset="0" stop-color="#ffd66b" stop-opacity=".75"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="180" fill="url(#nb)"/>
+<g class="gw">${stars}</g>
+<g class="slo" transform="translate(612 40)"><g class="pr" stroke="#ffb937" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-26V-33" transform="rotate(${a})"/>`).join('')}</g><circle r="18" fill="#ffc861"/><path d="M-9-6a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g>
+<g class="ks" transform="translate(612 38)"><path d="M10-16A17 17 0 1 0 14 12 14 14 0 1 1 10-16Z" fill="#fff4cf"/></g>
+${cloud(130,36,1,70)}${cloud(520,22,.75,90)}<g class="duzo">${cloud(330,30,1.2,80)}${cloud(700,46,1,60)}${cloud(40,58,.9,100)}</g>
+<g class="ink">
+<path class="w2" d="M0 128C70 104 150 100 230 118 330 98 420 104 500 116 600 96 700 100 800 120V180H0Z"/>
+<path class="w1" d="M0 142C120 124 220 128 330 140H470C580 126 690 126 800 138V180H0Z"/>
+${pine(118,150,.8,'#58a868')}${tree(176,152,.9)}${pine(640,150,.85,'#58a868')}${tree(712,154,.8)}
+${pine(292,150,1)}${pine(270,156,.75,'#4faa6b')}${tree(510,150,1)}
+<path class="ziemia" d="M0 150C200 144 600 144 800 150V180H0Z"/>
+<rect x="426" y="38" width="17" height="30" fill="#d9776a"/><rect x="423" y="34" width="23" height="7" fill="#8f8aa3"/>
+<rect x="340" y="86" width="120" height="64" fill="#fff6ea"/><rect x="336" y="146" width="128" height="6" fill="#d6cfe6"/>
+<path d="M326 92 400 40 474 92Z" fill="#ff8f7a"/>
+<path d="M342 81 400 40 458 81M358 70 400 40 442 70" fill="none" stroke="#e9705c" stroke-width="2.4"/>
+<path class="sn" d="M326 92 400 40 474 92 466 92 400 48 334 92ZM400 40 414 50 405 53 398 48 390 53 385 50Z" fill="#fff"/>
+<circle cx="400" cy="70" r="8" class="sz"/>
+<rect x="388" y="112" width="24" height="38" fill="#8b5cf6"/><circle cx="406" cy="132" r="2" fill="#ffd166"/>
+<path d="M383 110 386 104H414L417 110Z" fill="#ff8f7a"/><rect x="380" y="150" width="40" height="5" fill="#d6cfe6"/>
+${win(352,'l')}${win(422,'p')}
+<rect x="348" y="124" width="34" height="5" fill="#b9825a"/><rect x="418" y="124" width="34" height="5" fill="#b9825a"/>
+<path d="M343 100h7v22h-7ZM380 100h7v22h-7ZM413 100h7v22h-7ZM450 100h7v22h-7Z" fill="#7cc9a9"/>
+<circle class="lamp" cx="422" cy="98" r="3.4"/>
+<g fill="#d8d3e6"><ellipse cx="400" cy="160" rx="9" ry="2.6"/><ellipse cx="396" cy="167" rx="10" ry="3"/><ellipse cx="402" cy="175" rx="11" ry="3.2"/></g>
+${bush(350,152)}${bush(456,152)}
+<g transform="translate(318 152)"><rect x="-8" y="-20" width="16" height="20" fill="#5aa9e6"/><rect x="-10" y="-23" width="20" height="4" fill="#3d8fd0"/></g>
+<g class="balwan" transform="translate(240 158)"><circle r="10" cy="-8" fill="#fff"/><circle r="7" cy="-23" fill="#fff"/><path d="M1-24h7l-7 2Z" fill="#ff9a3c" stroke-width="1"/></g>
+<g fill="#fff" stroke-width="1.8">${pick}<path d="M92 150H382M418 150H710M92 157H382M418 157H710" fill="none" stroke-width="2"/></g>
+<g transform="translate(432 160)"><rect x="-1.5" y="-18" width="3" height="18" fill="#9b6a48"/><rect x="-8" y="-26" width="16" height="10" rx="3" fill="#ff8f7a"/></g>
+</g>
+<g class="dym">${[0,1,2,3].map(i=>`<circle cx="434" cy="30" r="5" style="animation-delay:-${i}s"/>`).join('')}</g>
+<rect class="noc-z" width="800" height="180"/>
+<g class="swiatla"><circle cx="365" cy="111" r="24" fill="url(#poswiata)"/><circle cx="435" cy="111" r="24" fill="url(#poswiata)"/><circle cx="422" cy="98" r="14" fill="url(#poswiata)"/><g fill="#ffd66b" stroke="#2d2a32" stroke-width="2.2"><rect x="352" y="100" width="26" height="22" rx="1.5"/><rect x="422" y="100" width="26" height="22" rx="1.5"/><circle cx="400" cy="70" r="8"/><circle cx="422" cy="98" r="3.4"/></g><path d="M365 100v22M352 111h26M435 100v22M422 111h26" stroke="#fff6ea" stroke-width="2.4"/></g>
+<g class="platki" fill="#fff" stroke="#9fb0d6" stroke-width=".8">${snow}</g>
+<g class="krople" stroke="#6f95c9" stroke-width="1.6" stroke-linecap="round">${rain}</g>
+<rect class="blysk" width="800" height="180" fill="#fff"/>
+</svg>`;
+let manual=null;
+const apply=()=>{const c=window.domekPogoda,h=new Date().getHours(),k=c?.weather_code??0,night=c?c.is_day===0:(h<7||h>=16);
+  const cl=box.classList;cl.toggle('noc',night);cl.toggle('chmury',k>=2);cl.toggle('pochm',k===3||k===45||k===48||k>=51);
+  cl.toggle('snieg',[71,73,75,77,85,86].includes(k));cl.toggle('deszcz',(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95);cl.toggle('burza',k>=95);
+  cl.toggle('dymi',!c||c.temperature_2m<12);cl.toggle('swieci',manual??night)};
+box.addEventListener('click',e=>{if(!e.target.closest('.okno'))return;manual=!box.classList.contains('swieci');apply()});
+addEventListener('domek-pogoda',apply);apply();
 }
 </script>
