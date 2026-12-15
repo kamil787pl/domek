@@ -387,6 +387,14 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 .shop .row .x[data-pdel]{width:40px;height:40px;border-radius:50%}
 .qa,.chip{min-height:42px}
 .hero .hnext,.hero .hnext b{font-size:15px}
+
+/* 3D domek na Starcie (Three.js, module at the end of the page) */
+#dzis{display:grid;gap:18px}
+#scena{position:relative;height:132px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:linear-gradient(#bfe6ff,#eef8ff);transition:background .6s}
+#scena.chmury{background:linear-gradient(#cfd7e6,#eef1f6)}
+#scena.noc{background:linear-gradient(#24214a,#5a4c8c)}
+#scena canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+@media(min-width:760px){#scena{height:172px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -570,7 +578,7 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 </nav>
 <main class="pad"><div class="wrap">
  <div class="tab" data-tab="start"><div class="g2">
-  <div><section id="dzis"><div id="hero"></div></section>
+  <div><section id="dzis"><div id="scena" hidden aria-hidden="true"><canvas></canvas></div><div id="hero"></div></section>
    <section class="box" id="pogoda" hidden></section>
    <section class="box" id="pociagi" hidden></section>
    <section class="box" id="szybko"><h2><span class="hi" style="--c:var(--k-zakupy,var(--hot))"><svg><use href="#cart"/></svg></span>Szybko dodaj</h2>
@@ -1188,8 +1196,8 @@ if(!window.supabase)fallback();else{
 }
 const WMO={0:['☀️','bezchmurnie'],1:['🌤️','przeważnie słonecznie'],2:['⛅','częściowe zachmurzenie'],3:['☁️','pochmurno'],45:['🌫️','mgła'],48:['🌫️','szadź'],51:['🌦️','lekka mżawka'],53:['🌦️','mżawka'],55:['🌧️','gęsta mżawka'],56:['🌧️','marznąca mżawka'],57:['🌧️','marznąca mżawka'],61:['🌦️','słaby deszcz'],63:['🌧️','deszcz'],65:['🌧️','ulewa'],66:['🌧️','marznący deszcz'],67:['🌧️','marznący deszcz'],71:['🌨️','słaby śnieg'],73:['🌨️','śnieg'],75:['❄️','intensywny śnieg'],77:['🌨️','ziarna śniegu'],80:['🌦️','przelotny deszcz'],81:['🌧️','przelotne opady'],82:['⛈️','silne ulewy'],85:['🌨️','przelotny śnieg'],86:['❄️','śnieżyca'],95:['⛈️','burza'],96:['⛈️','burza z gradem'],99:['⛈️','burza z gradem']};
 async function pogoda(){ // Open-Meteo, no key; Sulęcinek coords. Stays hidden if the request fails.
-  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=52.137&longitude=17.309&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&wind_speed_unit=ms&timezone=Europe%2FWarsaw').then(r=>r.json()).catch(()=>({}));
-  setTimeout(pogoda,30*60e3);if(!r.current)return;const c=r.current,d=r.daily,w=x=>WMO[x]||['🌡️',''],t=x=>Math.round(x)+'°';
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=52.137&longitude=17.309&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&wind_speed_unit=ms&timezone=Europe%2FWarsaw').then(r=>r.json()).catch(()=>({}));
+  setTimeout(pogoda,30*60e3);if(!r.current)return;const c=r.current;window.domekPogoda=c;dispatchEvent(new Event('domek-pogoda'));const d=r.daily,w=x=>WMO[x]||['🌡️',''],t=x=>Math.round(x)+'°';
   const open=$('pogoda').querySelector('details')?.open;
   $('pogoda').innerHTML=`<details${open?' open':''}><summary><span class="em" aria-hidden="true">${w(c.weather_code)[0]}</span><b>${t(c.temperature_2m)}</b><span class="grow">${w(c.weather_code)[1]} <span class="meta">· odczuwalna ${t(c.apparent_temperature)} · wiatr ${Math.round(c.wind_speed_10m)} m/s</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Prognoza na kolejne dni"><path d="m9 6 6 6-6 6"/></svg></summary>`+
     `<div class="days">${d.time.map((x,i)=>`<div><span class="meta">${x===TODAY?'dziś':DAYS[parse(x).getDay()]}</span><span class="em">${w(d.weather_code[i])[0]}</span><b>${t(d.temperature_2m_max[i])}</b><span class="meta">${t(d.temperature_2m_min[i])}</span>${d.precipitation_probability_max[i]>=30?`<span class="meta">💧${d.precipitation_probability_max[i]}%</span>`:''}</div>`).join('')}</div><div class="src"><a href="https://open-meteo.com/">Dane: Open-Meteo</a></div></details>`;
@@ -1216,4 +1224,71 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.do
 function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=local(n);$('warn').hidden=false;$('warn').textContent='Nie udało się połączyć z bazą. Zmiany zostaną tylko w tej przeglądarce.';render()}
 }
 </script>
-
+<script type="module">
+// Small animated 3D house on Start. Decorative: stays hidden if WebGL or the CDN fails.
+const box=document.getElementById('scena'),cv=box.querySelector('canvas');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const TJ='https://cdn.jsdelivr.net/npm/three@0.187.0/';let T=await import(TJ+'+esm').catch(()=>import(TJ+'build/three.module.js')).catch(()=>null);
+let R;try{R=T&&new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'})}catch{R=null}
+if(R){
+const INK=0x2d2a32,scene=new T.Scene(),cam=new T.PerspectiveCamera(30,2,.1,100);
+const grad=new T.DataTexture(new Uint8Array([120,120,120,255,200,200,200,255,255,255,255,255]),3,1);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
+const toon=c=>new T.MeshToonMaterial({color:c,gradientMap:grad}),inkM=new T.MeshBasicMaterial({color:INK,side:T.BackSide});
+const house=new T.Group();scene.add(house);
+// mesh with a comic ink outline (inverted hull)
+const add=(g,m,x,y,z,par=house,o=1.06)=>{const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);const h=new T.Mesh(g,inkM);h.scale.setScalar(o);mesh.add(h);par.add(mesh);return mesh};
+const boxG=(w,h,d)=>new T.BoxGeometry(w,h,d);
+const ground=add(new T.CylinderGeometry(3.4,3.6,.5,48),toon(0x9fd39a),0,-.25,0,scene,1.03);ground.scale.z=.75;
+add(boxG(2.2,1.5,1.8),toon(0xfffaf0),0,.75,0);
+const tri=new T.Shape([new T.Vector2(-1.45,0),new T.Vector2(1.45,0),new T.Vector2(0,1.15)]);
+const roofG=new T.ExtrudeGeometry(tri,{depth:2.15,bevelEnabled:false});roofG.center();
+add(roofG,toon(0xff8f7a),0,2.07,0);
+add(boxG(.34,.75,.34),toon(0xc9b8f5),.7,2.25,-.3);
+add(boxG(.5,.86,.08),toon(0x8b5cf6),0,.43,.92,house,1.1);
+const winM=toon(0x9cd3f2);for(const x of[-.68,.68])add(boxG(.48,.42,.08),winM,x,.9,.92,house,1.12);
+add(new T.SphereGeometry(.18,16,12),winM,0,1.75,1.06,house,1.15).scale.z=.3;
+const tree=(x,z,s)=>{add(new T.CylinderGeometry(.09*s,.12*s,.5*s,8),toon(0xb07a52),x,.25*s,z,scene);add(new T.ConeGeometry(.55*s,1.3*s,10),toon(0x6cc070),x,1.05*s,z,scene)};
+tree(-2.25,-.4,1.1);tree(2.4,-.6,.9);tree(-3.4,-1.6,.8);tree(3.5,-1.5,1);
+add(new T.SphereGeometry(.42,14,10),toon(0x86cf86),2.0,.2,.9,scene).scale.y=.7;
+add(boxG(.36,.5,.36),toon(0x5aa9e6),-1.55,.25,1.05,scene);add(boxG(.4,.06,.4),toon(0x3d8fd0),-1.55,.53,1.05,scene,1.15);
+const sun=add(new T.SphereGeometry(.42,20,14),new T.MeshBasicMaterial({color:0xffc861}),3.0,2.8,-2.5,scene,1.1);
+const clouds=[];for(const[x,y,z]of[[-2.6,2.7,-2],[1.4,3.0,-3]]){const g=new T.Group();g.position.set(x,y,z);for(const[a,b,r]of[[0,0,.38],[.4,.08,.3],[-.4,.04,.3]])add(new T.SphereGeometry(r,14,10),toon(0xffffff),a,b,0,g,1.08);scene.add(g);clouds.push(g)}
+const smoke=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.SphereGeometry(.14,10,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true}));house.add(m);return m});
+const N=260,pos=new Float32Array(N*3),rpos=new Float32Array(N*6),seed=Array.from({length:N},()=>[Math.random(),Math.random(),Math.random()]);
+const dot=document.createElement('canvas');dot.width=dot.height=32;{const g=dot.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(16,16,13,0,7);g.fill();g.strokeStyle='#9fb0d6';g.lineWidth=3;g.stroke()}
+const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
+const snowP=new T.Points(pg,new T.PointsMaterial({size:.22,map:new T.CanvasTexture(dot),transparent:true,depthWrite:false}));
+const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rpos,3));
+const rainL=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x4f86c6,transparent:true,opacity:.7}));
+snowP.visible=rainL.visible=false;snowP.frustumCulled=rainL.frustumCulled=false;scene.add(snowP,rainL);
+scene.add(new T.HemisphereLight(0xffffff,0xb9a8e0,1.6));const sunL=new T.DirectionalLight(0xffffff,2.2);sunL.position.set(3,6,5);scene.add(sunL);
+let wx={snow:false,rain:false,cloud:false,night:false,smoke:true};
+const setWx=()=>{const c=window.domekPogoda;if(!c)return;const k=c.weather_code;
+  wx={snow:[71,73,75,77,85,86].includes(k),rain:(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95,cloud:k>=2,night:c.is_day===0,smoke:c.temperature_2m<12};
+  box.className=wx.night?'noc':wx.cloud?'chmury':'';sun.material.color.set(wx.night?0xf3efe0:0xffc861);sun.visible=wx.night||k<3;
+  for(const g of clouds)g.visible=wx.cloud;winM.color.set(wx.night?0xffd66b:0x9cd3f2);
+  ground.material.color.set(wx.snow?0xf4f7ff:0x9fd39a);snowP.visible=wx.snow;rainL.visible=wx.rain;draw()};
+let t=0,drag=0,last=0,vis=false,raf=0,px=null;
+const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;
+  const k=Math.tan(15*Math.PI/180),d=Math.max(2.45/k,4.6/(k*cam.aspect));cam.position.set(0,1.1+d*.3,d);cam.lookAt(0,1.1,0);cam.updateProjectionMatrix()};
+function draw(){
+  house.rotation.y=Math.sin(t*.35)*.35+drag;
+  smoke.forEach((m,i)=>{const p=(t*.25+i/4)%1;m.visible=wx.smoke;m.position.set(.7+p*.35,2.7+p*1.3,-.3);m.scale.setScalar(.6+p*1.6);m.material.opacity=.85*(1-p)});
+  clouds.forEach((g,i)=>g.position.x=((i?1.4:-2.6)+t*.12+60)%12-6);
+  for(let i=0;i<N;i++){const[a,b,c]=seed[i],x=(a-.5)*9,z=(c-.5)*5-.5;
+    if(wx.snow){const y=4.5-((b*4.5+t*(.35+c*.2))%4.5);pos.set([x+Math.sin(t+i)*.15,y,z],i*3)}
+    if(wx.rain){const y=4.5-((b*4.5+t*4)%4.5);rpos.set([x,y,z,x-.03,y+.22,z],i*6)}}
+  pg.attributes.position.needsUpdate=rg.attributes.position.needsUpdate=true;
+  R.render(scene,cam)}
+addEventListener('domek-pogoda',setWx);
+const loop=now=>{raf=0;if(!vis||document.hidden)return;raf=requestAnimationFrame(loop);if(now-last<33)return;t+=Math.min(now-last,100)/1000;last=now;draw()};
+const go=()=>{if(still.matches){draw();return}if(!raf&&vis&&!document.hidden){last=performance.now();raf=requestAnimationFrame(loop)}};
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(box);
+new ResizeObserver(()=>{fit();draw()}).observe(box);
+document.addEventListener('visibilitychange',go);still.addEventListener?.('change',go);
+cv.addEventListener('pointerdown',e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(px==null)return;drag+=(e.clientX-px)/90;px=e.clientX;if(still.matches)draw()});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>px=null);
+box.hidden=false;fit();setWx();draw();go();
+}
+</script>
