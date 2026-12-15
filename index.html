@@ -390,11 +390,11 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 
 /* 3D domek na Starcie (Three.js, module at the end of the page) */
 #dzis{display:grid;gap:18px}
-#scena{position:relative;height:132px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:linear-gradient(#bfe6ff,#eef8ff);transition:background .6s}
+#scena{position:relative;height:184px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:linear-gradient(#bfe6ff,#eef8ff);transition:background .6s}
 #scena.chmury{background:linear-gradient(#cfd7e6,#eef1f6)}
 #scena.noc{background:linear-gradient(#24214a,#5a4c8c)}
-#scena canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-@media(min-width:760px){#scena{height:172px}}
+#scena canvas{display:block;width:100%;height:100%}
+@media(min-width:760px){#scena{height:224px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1225,70 +1225,219 @@ function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=loca
 }
 </script>
 <script type="module">
-// Small animated 3D house on Start. Decorative: stays hidden if WebGL or the CDN fails.
+// Animated 3D cottage on Start (variant A "Komiksowa chatka"). Decorative: stays hidden if WebGL or the CDN fails.
 const box=document.getElementById('scena'),cv=box.querySelector('canvas');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const TJ='https://cdn.jsdelivr.net/npm/three@0.187.0/';let T=await import(TJ+'+esm').catch(()=>import(TJ+'build/three.module.js')).catch(()=>null);
 let R;try{R=T&&new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'})}catch{R=null}
+// Diorama for the Domek Start banner. build(T, variant) -> {scene, world, cam, frame(w,h), update(t), setWx(wx), sky(wx)}
+function build(T, V) {
+  const scene = new T.Scene(), world = new T.Group(); scene.add(world);
+  const INK = 0x2d2a32;
+  const grad = new T.DataTexture(new Uint8Array([150,150,150,255, 215,215,215,255, 255,255,255,255]), 3, 1);
+  grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true;
+  const inkM = new T.MeshBasicMaterial({ color: INK, side: T.BackSide });
+  const mat = c => new T.MeshToonMaterial({ color: c, gradientMap: grad });
+  const cache = {}; const m = c => typeof c === 'number' ? (cache[c] ||= mat(c)) : c;
+  // ink outline of constant width, from the geometry's bounding box (variant A only)
+  const outline = (mesh, w = .03) => {
+    const g = mesh.geometry; g.computeBoundingBox(); const b = g.boundingBox, s = new T.Vector3(), c = new T.Vector3();
+    b.getSize(s); b.getCenter(c);
+    const k = new T.Vector3(...['x','y','z'].map(a => s[a] > 1e-4 ? (s[a] + 2 * w / mesh.scale[a]) / s[a] : 1));
+    const h = new T.Mesh(g, inkM); h.scale.copy(k); h.position.set(c.x * (1 - k.x), c.y * (1 - k.y), c.z * (1 - k.z)); mesh.add(h); return mesh;
+  };
+  const put = (g, c, x, y, z, par = world, o = {}) => {
+    const mesh = new T.Mesh(g, m(c)); mesh.position.set(x, y, z);
+    if (o.r) mesh.rotation.set(...o.r); if (o.s) mesh.scale.set(...o.s);
+    mesh.castShadow = o.cast !== false; mesh.receiveShadow = true;
+    par.add(mesh); if (V === 'A' && o.ink !== false) outline(mesh, o.w ?? .028); return mesh;
+  };
+  const box = (w, h, d) => new T.BoxGeometry(w, h, d);
+  const cyl = (a, b, h, n = 20) => new T.CylinderGeometry(a, b, h, n);
+  const sph = (r, a = 16, b = 12) => new T.SphereGeometry(r, a, b);
+  const grp = (x, y, z, par = world, ry = 0) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; par.add(g); return g };
+  const glowM = c => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.4, roughness: .5 });
+
+  // weather-dependent handles
+  const H = { snowy: [], win: [], glow: [], lights: [], grass: [] };
+  let smokeAt = new T.Vector3(0, 3, 0), camFit = { r: 4, y: 1, v: .78 };
+
+  // ---------- shared pieces ----------
+  const windowA = (par, x, y, z, ry = 0, shutters = true) => {
+    const g = grp(x, y, z, par, ry);
+    put(box(.62, .58, .06), 0xffffff, 0, 0, 0, g);
+    const gl = put(box(.48, .44, .05), 0x9cd3f2, 0, 0, .025, g, { ink: false }); H.win.push(gl);
+    put(box(.04, .44, .03), 0xffffff, 0, 0, .06, g, { ink: false }); put(box(.48, .04, .03), 0xffffff, 0, 0, .06, g, { ink: false });
+    put(box(.74, .06, .16), 0xffffff, 0, -.32, .06, g);
+    put(box(.62, .13, .13), 0xb9825a, 0, -.42, .1, g);
+    [[-.22, 0xff7aa8], [-.07, 0xffd166], [.08, 0xb79cff], [.22, 0xff7aa8]].forEach(([fx, c]) => put(sph(.065, 8, 6), c, fx, -.33, .12, g, { w: .015 }));
+    if (shutters) for (const sx of [-.42, .42]) { put(box(.16, .58, .04), 0x7cc9a9, sx, 0, .0, g); put(box(.1, .02, .02), 0x5fae8e, sx, .12, .03, g, { ink: false }); put(box(.1, .02, .02), 0x5fae8e, sx, -.12, .03, g, { ink: false }) }
+    return g;
+  };
+  const pine = (x, z, s, col = 0x4faa6b, snowTips = false) => {
+    const g = grp(x, 0, z); g.scale.setScalar(s);
+    put(cyl(.08, .11, .45, 8), 0x9b6a48, 0, .22, 0, g);
+    [[.62, .7, .55], [.48, .6, .95], [.32, .5, 1.3]].forEach(([r, h, y], i) => {
+      put(new T.ConeGeometry(r, h, V === 'B' ? 6 : 12), i % 2 ? col : (col & 0xfefefe) + 0x060c06, 0, y, 0, g);
+      if (snowTips) { const sn = put(new T.ConeGeometry(r * .55, h * .42, V === 'B' ? 6 : 12), 0xfbfcff, 0, y + h * .3, 0, g); H.snowy.push(sn) }
+    });
+    return g;
+  };
+  const roundTree = (x, z, s) => {
+    const g = grp(x, 0, z); g.scale.setScalar(s);
+    put(cyl(.08, .12, .7, 8), 0x9b6a48, 0, .35, 0, g);
+    const F = V === 'B' ? r => new T.IcosahedronGeometry(r, 0) : r => sph(r);
+    [[0, 1.05, 0, .5, 0x7ccf7a], [.3, .85, .1, .36, 0x6cc070], [-.3, .9, -.05, .38, 0x86d684], [0, .82, .3, .32, 0x74c874]].forEach(([a, b, c, r, col]) => put(F(r), col, a, b, c, g));
+    return g;
+  };
+  const bush = (x, z, s, flowers = true) => {
+    const g = grp(x, 0, z); g.scale.setScalar(s);
+    const F = V === 'B' ? r => new T.IcosahedronGeometry(r, 0) : r => sph(r);
+    [[0, .2, 0, .3], [.25, .15, .05, .22], [-.24, .14, 0, .22]].forEach(([a, b, c, r]) => put(F(r), 0x6cbf74, a, b, c, g));
+    if (flowers) [[.1, .42, .15, 0xff7aa8], [-.15, .36, .18, 0xffd166], [.3, .3, .15, 0xffffff], [-.32, .27, .1, 0xb79cff]].forEach(([a, b, c, col]) => put(sph(.05, 8, 6), col, a, b, c, g, { w: .012 }));
+    return g;
+  };
+  const roof = (par, hw, rise, baseY, depth, th, ov, col, snowCol = 0xfbfcff, lines) => {
+    const a = Math.atan2(rise, hw), L = Math.hypot(hw, rise) + ov, out = [];
+    for (const sd of [-1, 1]) {
+      const sl = put(box(L, th, depth), col, sd * (hw / 2 + Math.sin(a) * th / 2 + Math.cos(a) * ov / 2), baseY + rise / 2 + Math.cos(a) * th / 2 - Math.sin(a) * ov / 2, 0, par, { r: [0, 0, -sd * a] });
+      if (lines) for (const lx of [-.62, -.22, .18, .58]) put(box(.07, .05, depth + .02), lines, lx * L / 1.88, th / 2 + .015, 0, sl, { ink: false, cast: false });
+      const sn = put(box(L * .94, .07, depth * .97), snowCol, -sd * 0 + (sd < 0 ? -1 : 1) * 0, th / 2 + .045, 0, sl, { w: .018 }); H.snowy.push(sn);
+      out.push(sl);
+    }
+    return out;
+  };
+  const bin = (x, z, ry = 0) => {
+    const g = grp(x, 0, z, world, ry);
+    put(box(.34, .48, .34), 0x5aa9e6, 0, .3, 0, g); put(box(.38, .05, .4), 0x3d8fd0, 0, .56, -.01, g);
+    for (const s of [-.13, .13]) put(cyl(.06, .06, .05, 12), 0x3a3646, s, .06, -.17, g, { r: [0, 0, Math.PI / 2] });
+    return g;
+  };
+  const rock = (x, z, s, col = 0xbdb6cf) => put(new T.DodecahedronGeometry(.18 * s, 0), col, x, .08 * s, z, world, { r: [.3, x, .2], s: [1, .7, 1] });
+
+  // ---------- variant A: komiksowa chatka ----------
+  if (V === 'A') {
+    camFit = { r: 4.0, y: .95, v: .78 };
+    const top = put(cyl(3.7, 3.7, .32, 64), 0x9fd39a, 0, -.16, 0); H.grass.push(top);
+    put(cyl(3.72, 3.3, .7, 64), 0xc99a6b, 0, -.67, 0);
+    put(cyl(3.3, 2.6, .35, 64), 0xa27a58, 0, -1.19, 0);
+    const house = grp(0, 0, -.2);
+    put(box(2.6, .16, 2.2), 0xd6cfe6, 0, .08, 0, house);
+    put(box(2.4, 1.6, 2.0), 0xfff6ea, 0, .96, 0, house);
+    for (const [x, z] of [[-1.2, 1], [1.2, 1], [-1.2, -1], [1.2, -1]]) put(box(.13, 1.6, .13), 0xffffff, x, .96, z, house);
+    const tri = new T.Shape([new T.Vector2(-1.2, 0), new T.Vector2(1.2, 0), new T.Vector2(0, 1.0)]);
+    const gab = new T.ExtrudeGeometry(tri, { depth: 2.0, bevelEnabled: false }); gab.translate(0, 0, -1.0);
+    put(gab, 0xfff6ea, 0, 1.76, 0, house);
+    roof(house, 1.2, 1.0, 1.76, 2.45, .13, .34, 0xff8f7a, 0xfbfcff, 0xe9705c);
+    put(cyl(.09, .09, 2.5, 12), 0xe9705c, 0, 2.84, 0, house, { r: [Math.PI / 2, 0, 0] });
+    put(box(.42, .95, .42), 0xd9776a, .68, 2.65, -.45, house);
+    put(box(.52, .1, .52), 0x8f8aa3, .68, 3.15, -.45, house);
+    for (const y of [2.4, 2.62, 2.84]) put(box(.43, .025, .43), 0xc0645a, .68, y, -.45, house, { ink: false, cast: false });
+    smokeAt.set(.68, 3.25, -.65);
+    // door
+    put(box(.74, 1.08, .06), 0xffffff, 0, .7, 1.02, house);
+    put(box(.58, .98, .06), 0x8b5cf6, 0, .66, 1.05, house);
+    put(box(.42, .34, .02), 0x7646e0, 0, .86, 1.09, house, { ink: false }); put(box(.42, .3, .02), 0x7646e0, 0, .42, 1.09, house, { ink: false });
+    put(sph(.045, 10, 8), 0xffd166, .2, .64, 1.1, house, { w: .012 });
+    put(box(.95, .07, .45), 0xff8f7a, 0, 1.38, 1.18, house, { r: [.25, 0, 0] });
+    put(box(1.0, .12, .4), 0xd6cfe6, 0, .06, 1.3, house);
+    const lamp = put(box(.12, .18, .12), 0xffd166, .5, 1.1, 1.08, house, { w: .02 }); H.glow.push(lamp);
+    windowA(house, -.75, 1.05, 1.0); windowA(house, .75, 1.05, 1.0);
+    windowA(house, 1.2, 1.05, 0, Math.PI / 2); windowA(house, -1.2, 1.05, 0, -Math.PI / 2);
+    windowA(house, -.55, 1.05, -1.0, Math.PI, false); windowA(house, .55, 1.05, -1.0, Math.PI, false);
+    put(new T.TorusGeometry(.17, .04, 8, 24), 0xffffff, 0, 2.15, 1.02, house);
+    const att = put(new T.CircleGeometry(.16, 24), 0x9cd3f2, 0, 2.15, 1.01, house, { ink: false }); H.win.push(att);
+    // garden
+    for (const [x, z, r] of [[.05, 1.75, .2], [-.12, 2.25, .18], [.1, 2.75, .2], [-.05, 3.25, .17]]) put(cyl(r, r, .04, 14), 0xd8d3e6, x, .02, z, world, { w: .015 });
+    const pick = [];
+    for (let deg = 22; deg <= 158; deg += 6.8) { if (Math.abs(deg - 90) < 11) continue; const t = deg * Math.PI / 180; pick.push([Math.cos(t) * 3.35, Math.sin(t) * 3.35, t]) }
+    pick.forEach(([x, z, t], i) => {
+      put(box(.09, .42, .05), 0xffffff, x, .21, z, world, { r: [0, -t + Math.PI / 2, 0], w: .015 });
+      const n = pick[i + 1]; if (n && Math.hypot(n[0] - x, n[1] - z) < .5) for (const y of [.14, .3]) put(box(Math.hypot(n[0] - x, n[1] - z), .05, .03), 0xffffff, (x + n[0]) / 2, y, (z + n[1]) / 2, world, { r: [0, -Math.atan2(n[1] - z, n[0] - x), 0], w: .012 });
+    });
+    pine(-2.2, -.9, 1.15); pine(-2.9, .3, .85, 0x5bb877); pine(2.5, -1.2, 1.0);
+    roundTree(2.4, .5, 1.0);
+    bush(-1.75, 1.35, 1); bush(1.6, 1.5, .9); bush(-.9, -1.9, .8, false);
+    bin(-1.7, .45, .3);
+    const mb = grp(.75, 0, 2.6); put(cyl(.04, .04, .6, 8), 0x9b6a48, 0, .3, 0, mb); put(box(.22, .18, .3), 0xff8f7a, 0, .66, 0, mb); put(box(.03, .16, .03), 0xffd166, .13, .72, .06, mb, { w: .01 });
+    rock(1.9, 2.2, 1.2); rock(-2.3, 2.1, .9); rock(2.9, -.3, .8);
+    const sm = grp(-2.5, 0, 1.5); H.snowy.push(sm);
+    put(sph(.28), 0xfbfcff, 0, .26, 0, sm); put(sph(.2), 0xfbfcff, 0, .66, 0, sm); put(sph(.14), 0xfbfcff, 0, .96, 0, sm);
+    put(new T.ConeGeometry(.04, .2, 8), 0xff9a3c, 0, .96, .18, sm, { r: [Math.PI / 2, 0, 0], w: .01 });
+  }
+
+  // ---------- lights ----------
+  const hemi = new T.HemisphereLight(0xffffff, 0xb9a8e0, V === 'A' ? 1.5 : 1.2); scene.add(hemi);
+  const sun = new T.DirectionalLight(0xffffff, V === 'A' ? 1.9 : 2.4); sun.position.set(4, 7, 5); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 }); sun.shadow.bias = -.0008; sun.shadow.radius = 3;
+  scene.add(sun);
+
+  // ---------- particles, smoke ----------
+  const N = 320, pos = new Float32Array(N * 3), rpos = new Float32Array(N * 6), seed = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random()]);
+  const dot = document.createElement('canvas'); dot.width = dot.height = 32; { const g = dot.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 16, 12, 0, 7); g.fill(); if (V === 'A') { g.strokeStyle = '#8f9cc4'; g.lineWidth = 3; g.stroke() } }
+  const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
+  const snowP = new T.Points(pg, new T.PointsMaterial({ size: .16, map: new T.CanvasTexture(dot), transparent: true, depthWrite: false }));
+  const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(rpos, 3));
+  const rainL = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0x6f95c9, transparent: true, opacity: .7 }));
+  snowP.frustumCulled = rainL.frustumCulled = false; scene.add(snowP, rainL);
+  const smoke = [0, 1, 2, 3, 4].map(() => { const s = new T.Mesh(sph(.13, 12, 10), new T.MeshLambertMaterial({ color: 0xf4f2fa, transparent: true })); world.add(s); return s });
+
+  const litM = new T.MeshBasicMaterial({ color: 0xffd66b });
+  let wx = { snow: false, rain: false, cloud: false, night: false, smoke: true };
+  const cam = V === 'B' ? new T.OrthographicCamera(-1, 1, 1, -1, .1, 100) : new T.PerspectiveCamera(28, 2, .1, 100);
+  return {
+    scene, world, cam,
+    frame(w, h) {
+      const asp = w / h;
+      if (V === 'B') {
+        const hh = Math.max(3.05, 5.3 / asp); Object.assign(cam, { left: -hh * asp, right: hh * asp, top: hh, bottom: -hh });
+        cam.position.set(9, 7.2, 9); cam.lookAt(0, .45, 0); cam.zoom = 1; cam.updateProjectionMatrix(); return;
+      }
+      cam.aspect = asp; const k = Math.tan(cam.fov / 2 * Math.PI / 180);
+      const d = Math.max((camFit.r * camFit.v) / k, camFit.r / (k * asp)); cam.position.set(0, camFit.y + d * .38, d); cam.lookAt(0, camFit.y, 0); cam.updateProjectionMatrix();
+    },
+    setWx(o) {
+      wx = { ...wx, ...o };
+      for (const s of H.snowy) s.visible = wx.snow;
+      for (const g of H.grass) g.material = m(wx.snow ? 0xf3f6ff : (V === 'B' ? 0xa9d98f : V === 'C' ? 0xa7d7a0 : 0x9fd39a));
+      snowP.visible = wx.snow; rainL.visible = wx.rain;
+      const night = wx.night;
+      hemi.intensity = (V === 'A' ? 1.5 : 1.2) * (night ? .45 : wx.cloud ? .85 : 1);
+      hemi.color.set(night ? 0x8f8ad8 : 0xffffff);
+      sun.intensity = (V === 'A' ? 1.9 : 2.4) * (night ? .25 : wx.cloud ? .45 : 1); sun.color.set(night ? 0x9fb4ff : 0xfff4e0);
+      for (const w of H.win) { if (w.material.emissive?.getHex()) w.material.emissiveIntensity = night ? 1.6 : V === 'C' ? .35 : 0; else w.material = night ? litM : m(0x9cd3f2) }
+      if (V === 'A') for (const g of H.glow) g.material = night ? litM : m(0xffd166);
+      for (const g of H.glow) if (g.material.emissive) g.material.emissiveIntensity = night ? 2 : .6;
+      for (const [l, k] of H.lights) l.intensity = night ? k : 0;
+    },
+    update(t) {
+      world.rotation.y = V === 'B' ? t * .12 : Math.sin(t * .22) * .55;
+      smoke.forEach((s, i) => { const p = (t * .22 + i / 5) % 1; s.visible = wx.smoke; s.position.set(smokeAt.x + p * .5 + Math.sin(t + i) * .05, smokeAt.y + p * 1.6, smokeAt.z); s.scale.setScalar(.5 + p * 1.8); s.material.opacity = .9 * (1 - p) });
+      for (let i = 0; i < N; i++) {
+        const [a, b, c] = seed[i], x = (a - .5) * 11, z = (c - .5) * 7;
+        if (wx.snow) pos.set([x + Math.sin(t * .8 + i) * .15, 5 - ((b * 5.5 + t * (.35 + c * .25)) % 5.5), z], i * 3);
+        if (wx.rain) { const y = 5 - ((b * 5.5 + t * 4.5) % 5.5); rpos.set([x, y, z, x - .03, y + .25, z], i * 6) }
+      }
+      pg.attributes.position.needsUpdate = rg.attributes.position.needsUpdate = true;
+    },
+  };
+}
+
 if(R){
-const INK=0x2d2a32,scene=new T.Scene(),cam=new T.PerspectiveCamera(30,2,.1,100);
-const grad=new T.DataTexture(new Uint8Array([120,120,120,255,200,200,200,255,255,255,255,255]),3,1);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
-const toon=c=>new T.MeshToonMaterial({color:c,gradientMap:grad}),inkM=new T.MeshBasicMaterial({color:INK,side:T.BackSide});
-const house=new T.Group();scene.add(house);
-// mesh with a comic ink outline (inverted hull)
-const add=(g,m,x,y,z,par=house,o=1.06)=>{const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);const h=new T.Mesh(g,inkM);h.scale.setScalar(o);mesh.add(h);par.add(mesh);return mesh};
-const boxG=(w,h,d)=>new T.BoxGeometry(w,h,d);
-const ground=add(new T.CylinderGeometry(3.4,3.6,.5,48),toon(0x9fd39a),0,-.25,0,scene,1.03);ground.scale.z=.75;
-add(boxG(2.2,1.5,1.8),toon(0xfffaf0),0,.75,0);
-const tri=new T.Shape([new T.Vector2(-1.45,0),new T.Vector2(1.45,0),new T.Vector2(0,1.15)]);
-const roofG=new T.ExtrudeGeometry(tri,{depth:2.15,bevelEnabled:false});roofG.center();
-add(roofG,toon(0xff8f7a),0,2.07,0);
-add(boxG(.34,.75,.34),toon(0xc9b8f5),.7,2.25,-.3);
-add(boxG(.5,.86,.08),toon(0x8b5cf6),0,.43,.92,house,1.1);
-const winM=toon(0x9cd3f2);for(const x of[-.68,.68])add(boxG(.48,.42,.08),winM,x,.9,.92,house,1.12);
-add(new T.SphereGeometry(.18,16,12),winM,0,1.75,1.06,house,1.15).scale.z=.3;
-const tree=(x,z,s)=>{add(new T.CylinderGeometry(.09*s,.12*s,.5*s,8),toon(0xb07a52),x,.25*s,z,scene);add(new T.ConeGeometry(.55*s,1.3*s,10),toon(0x6cc070),x,1.05*s,z,scene)};
-tree(-2.25,-.4,1.1);tree(2.4,-.6,.9);tree(-3.4,-1.6,.8);tree(3.5,-1.5,1);
-add(new T.SphereGeometry(.42,14,10),toon(0x86cf86),2.0,.2,.9,scene).scale.y=.7;
-add(boxG(.36,.5,.36),toon(0x5aa9e6),-1.55,.25,1.05,scene);add(boxG(.4,.06,.4),toon(0x3d8fd0),-1.55,.53,1.05,scene,1.15);
-const sun=add(new T.SphereGeometry(.42,20,14),new T.MeshBasicMaterial({color:0xffc861}),3.0,2.8,-2.5,scene,1.1);
-const clouds=[];for(const[x,y,z]of[[-2.6,2.7,-2],[1.4,3.0,-3]]){const g=new T.Group();g.position.set(x,y,z);for(const[a,b,r]of[[0,0,.38],[.4,.08,.3],[-.4,.04,.3]])add(new T.SphereGeometry(r,14,10),toon(0xffffff),a,b,0,g,1.08);scene.add(g);clouds.push(g)}
-const smoke=[0,1,2,3].map(()=>{const m=new T.Mesh(new T.SphereGeometry(.14,10,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true}));house.add(m);return m});
-const N=260,pos=new Float32Array(N*3),rpos=new Float32Array(N*6),seed=Array.from({length:N},()=>[Math.random(),Math.random(),Math.random()]);
-const dot=document.createElement('canvas');dot.width=dot.height=32;{const g=dot.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(16,16,13,0,7);g.fill();g.strokeStyle='#9fb0d6';g.lineWidth=3;g.stroke()}
-const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
-const snowP=new T.Points(pg,new T.PointsMaterial({size:.22,map:new T.CanvasTexture(dot),transparent:true,depthWrite:false}));
-const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(rpos,3));
-const rainL=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x4f86c6,transparent:true,opacity:.7}));
-snowP.visible=rainL.visible=false;snowP.frustumCulled=rainL.frustumCulled=false;scene.add(snowP,rainL);
-scene.add(new T.HemisphereLight(0xffffff,0xb9a8e0,1.6));const sunL=new T.DirectionalLight(0xffffff,2.2);sunL.position.set(3,6,5);scene.add(sunL);
-let wx={snow:false,rain:false,cloud:false,night:false,smoke:true};
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=build(T,'A');
 const setWx=()=>{const c=window.domekPogoda;if(!c)return;const k=c.weather_code;
-  wx={snow:[71,73,75,77,85,86].includes(k),rain:(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95,cloud:k>=2,night:c.is_day===0,smoke:c.temperature_2m<12};
-  box.className=wx.night?'noc':wx.cloud?'chmury':'';sun.material.color.set(wx.night?0xf3efe0:0xffc861);sun.visible=wx.night||k<3;
-  for(const g of clouds)g.visible=wx.cloud;winM.color.set(wx.night?0xffd66b:0x9cd3f2);
-  ground.material.color.set(wx.snow?0xf4f7ff:0x9fd39a);snowP.visible=wx.snow;rainL.visible=wx.rain;draw()};
-let t=0,drag=0,last=0,vis=false,raf=0,px=null;
-const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;
-  const k=Math.tan(15*Math.PI/180),d=Math.max(2.45/k,4.6/(k*cam.aspect));cam.position.set(0,1.1+d*.3,d);cam.lookAt(0,1.1,0);cam.updateProjectionMatrix()};
-function draw(){
-  house.rotation.y=Math.sin(t*.35)*.35+drag;
-  smoke.forEach((m,i)=>{const p=(t*.25+i/4)%1;m.visible=wx.smoke;m.position.set(.7+p*.35,2.7+p*1.3,-.3);m.scale.setScalar(.6+p*1.6);m.material.opacity=.85*(1-p)});
-  clouds.forEach((g,i)=>g.position.x=((i?1.4:-2.6)+t*.12+60)%12-6);
-  for(let i=0;i<N;i++){const[a,b,c]=seed[i],x=(a-.5)*9,z=(c-.5)*5-.5;
-    if(wx.snow){const y=4.5-((b*4.5+t*(.35+c*.2))%4.5);pos.set([x+Math.sin(t+i)*.15,y,z],i*3)}
-    if(wx.rain){const y=4.5-((b*4.5+t*4)%4.5);rpos.set([x,y,z,x-.03,y+.22,z],i*6)}}
-  pg.attributes.position.needsUpdate=rg.attributes.position.needsUpdate=true;
-  R.render(scene,cam)}
+  const wx={snow:[71,73,75,77,85,86].includes(k),rain:(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95,cloud:k>=2,night:c.is_day===0,smoke:c.temperature_2m<12};
+  box.className=wx.night?'noc':wx.cloud?'chmury':'';S.setWx(wx);draw()};
+let t=3,last=0,vis=false,raf=0;
+const fit=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);S.frame(w,h)};
+const draw=()=>{S.update(t);R.render(S.scene,S.cam)};
 addEventListener('domek-pogoda',setWx);
 const loop=now=>{raf=0;if(!vis||document.hidden)return;raf=requestAnimationFrame(loop);if(now-last<33)return;t+=Math.min(now-last,100)/1000;last=now;draw()};
 const go=()=>{if(still.matches){draw();return}if(!raf&&vis&&!document.hidden){last=performance.now();raf=requestAnimationFrame(loop)}};
 new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(box);
 new ResizeObserver(()=>{fit();draw()}).observe(box);
 document.addEventListener('visibilitychange',go);still.addEventListener?.('change',go);
-cv.addEventListener('pointerdown',e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(px==null)return;drag+=(e.clientX-px)/90;px=e.clientX;if(still.matches)draw()});
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>px=null);
-box.hidden=false;fit();setWx();draw();go();
+box.hidden=false;S.setWx({});fit();setWx();draw();go();
 }
 </script>
