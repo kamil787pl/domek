@@ -390,11 +390,11 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 
 /* 3D domek na Starcie (Three.js, module at the end of the page) */
 #dzis{display:grid;gap:18px}
-#scena{position:relative;height:184px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:linear-gradient(#bfe6ff,#eef8ff);transition:background .6s}
+#scena{position:relative;height:124px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:linear-gradient(#bfe6ff,#eef8ff);transition:background .6s}
 #scena.chmury{background:linear-gradient(#cfd7e6,#eef1f6)}
 #scena.noc{background:linear-gradient(#24214a,#5a4c8c)}
 #scena canvas{display:block;width:100%;height:100%}
-@media(min-width:760px){#scena{height:224px}}
+@media(min-width:760px){#scena{height:140px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1317,7 +1317,7 @@ function build(T, V) {
 
   // ---------- variant A: komiksowa chatka ----------
   if (V === 'A') {
-    camFit = { r: 4.0, y: .95, v: .78 };
+    camFit = { r: 4.0, y: 1.05, v: .6 };
     const top = put(cyl(3.7, 3.7, .32, 64), 0x9fd39a, 0, -.16, 0); H.grass.push(top);
     put(cyl(3.72, 3.3, .7, 64), 0xc99a6b, 0, -.67, 0);
     put(cyl(3.3, 2.6, .35, 64), 0xa27a58, 0, -1.19, 0);
