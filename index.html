@@ -391,8 +391,8 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 /* Start: illustration of our house (images from Muse in img/dom, picked by time of day and weather) */
 #dzis{display:grid;gap:18px}
 #scena{position:relative;height:124px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:#cfd8e6}
-@media(min-width:760px){#scena{height:150px}}
-#scena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;transition:opacity .8s}
+@media(min-width:760px){#scena{height:170px}}
+#scena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;transition:opacity .8s}
 #scena img.old{opacity:0}
 #scena .opad{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
 #scena.snieg .opad,#scena.deszcz .opad{display:block}
@@ -1238,13 +1238,13 @@ box.innerHTML=`<img alt="Nasz dom" decoding="async"><div class="opad">${p}</div>
 const img=box.querySelector('img');
 const pick=c=>{const k=c?.weather_code??0,h=new Date().getHours(),night=c?c.is_day===0:(h<7||h>=16);
   const snow=[71,73,75,77,85,86].includes(k),rain=(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95;
-  return {snow,rain,file:night?(snow?'noc-snieg':rain?'noc-deszcz':k===45||k===48?'noc-mgla':'noc'):snow?'snieg':rain||k===3?'deszcz':k===45||k===48?'mgla':'dzien'}};
+  return {snow,rain,file:night?(snow?'noc-snieg':rain?'noc-deszcz':k===45?'noc-mgla':k===48?'noc-mgla-snieg':'noc'):snow?'snieg':rain||k===3?'deszcz':k===45||k===48?'mgla':'dzien'}};
 const apply=()=>{const w=pick(window.domekPogoda),src='img/dom/'+w.file+'.webp';
   box.classList.toggle('snieg',w.snow);box.classList.toggle('deszcz',w.rain);
   if(img.getAttribute('src')!==src){img.classList.add('old');const n=new Image();n.onload=()=>{img.src=src;img.classList.remove('old')};n.src=src}};
 { // self-check of the image choice
   const t=(k,d)=>pick({weather_code:k,is_day:d}).file;
-  console.assert(t(0,1)==='dzien'&&t(0,0)==='noc'&&t(73,1)==='snieg'&&t(73,0)==='noc-snieg'&&t(63,1)==='deszcz'&&t(63,0)==='noc-deszcz'&&t(45,1)==='mgla'&&t(48,0)==='noc-mgla'&&t(3,1)==='deszcz','scena pick')}
+  console.assert(t(0,1)==='dzien'&&t(0,0)==='noc'&&t(73,1)==='snieg'&&t(73,0)==='noc-snieg'&&t(63,1)==='deszcz'&&t(63,0)==='noc-deszcz'&&t(45,1)==='mgla'&&t(45,0)==='noc-mgla'&&t(48,0)==='noc-mgla-snieg'&&t(3,1)==='deszcz','scena pick')}
 addEventListener('domek-pogoda',apply);apply();
 }
 </script>
