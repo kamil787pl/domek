@@ -388,32 +388,18 @@ button.paybtn:not(.x):not(.nrow):not(.tile):not(.cd){width:auto;height:auto;min-
 .qa,.chip{min-height:42px}
 .hero .hnext,.hero .hnext b{font-size:15px}
 
-/* Start: 2D domek (SVG, script after the main one) */
+/* Start: illustration of our house (images from Muse in img/dom, picked by time of day and weather) */
 #dzis{display:grid;gap:18px}
-#scena{position:relative;height:124px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow)}
-@media(min-width:760px){#scena{height:140px}}
-#scena svg{display:block;width:100%;height:100%}
-#scena .ink{stroke:#2d2a32;stroke-width:2.2;stroke-linejoin:round}
-#scena .n1{stop-color:#a9dcff}#scena .n2{stop-color:#eef8ff}
-#scena.chmury .n1{stop-color:#c3d3ea}#scena.pochm .n1{stop-color:#b3bccd}#scena.pochm .n2{stop-color:#e9ecf2}
-#scena.noc .n1{stop-color:#1f1c44}#scena.noc .n2{stop-color:#57498a}
-#scena .w2{fill:#c4e6b8}#scena .w1{fill:#b0dca4}#scena .ziemia{fill:#9fd39a}
-#scena.snieg .w2{fill:#e9eef9}#scena.snieg .w1{fill:#f3f6fd}#scena.snieg .ziemia{fill:#fbfcff}
-#scena .sn,#scena .balwan,#scena .gw,#scena .ks,#scena .duzo,#scena .dym,#scena .swiatla,#scena .platki,#scena .krople{display:none}
-#scena.snieg :is(.sn,.balwan,.platki),#scena.noc :is(.gw,.ks),#scena.chmury .duzo,#scena.dymi .dym,#scena.swieci .swiatla,#scena.deszcz .krople{display:inline}
-#scena.noc .slo,#scena.pochm .slo{display:none}
-#scena .sz{fill:#9cd3f2}#scena .lamp{fill:#ffe9a8}#scena .okno{cursor:pointer}
-#scena .chm path{fill:#fff;stroke:#2d2a32;stroke-width:2.2}#scena.pochm .chm path{fill:#e6e9f0}#scena.noc .chm path{fill:#8a84b6}
-#scena .chm{animation:plyn var(--d) ease-in-out infinite alternate}@keyframes plyn{to{transform:translateX(70px)}}
-#scena .gw circle{fill:#fff;animation:migaj 3s ease-in-out infinite}@keyframes migaj{50%{opacity:.25}}
-#scena .pr{animation:krec 40s linear infinite}@keyframes krec{to{transform:rotate(360deg)}}
-#scena .dym circle{fill:#f4f2fa;stroke:#c9c3da;stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:dym 4s linear infinite}
-@keyframes dym{from{transform:translate(0,0) scale(.6);opacity:.95}to{transform:translate(16px,-34px) scale(2);opacity:0}}
-#scena .noc-z{fill:#16133d;opacity:0;pointer-events:none;transition:opacity .6s}#scena.noc .noc-z{opacity:.45}
-#scena .platki circle{animation:pada 8s linear infinite}@keyframes pada{to{transform:translate(12px,200px)}}
-#scena .krople path{animation:leje .8s linear infinite}@keyframes leje{to{transform:translate(-18px,200px)}}
-#scena .blysk{opacity:0;pointer-events:none}#scena.burza .blysk{animation:blysk 7s infinite}@keyframes blysk{0%,90%,94%,100%{opacity:0}91%,95%{opacity:.6}}
-@media(prefers-reduced-motion:reduce){#scena *{animation:none!important}}
+#scena{position:relative;height:124px;border-radius:24px;overflow:hidden;border:1px solid var(--edge,#e4dff0);box-shadow:var(--shadow);background:#cfd8e6}
+@media(min-width:760px){#scena{height:170px}}
+#scena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;transition:opacity .8s}
+#scena img.old{opacity:0}
+#scena .opad{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+#scena.snieg .opad,#scena.deszcz .opad{display:block}
+#scena .opad i{position:absolute;top:-14px;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 3px #0003;animation:spada linear infinite}
+#scena.deszcz .opad i{width:1.5px!important;height:14px!important;border-radius:1px;background:#dfe9f7;opacity:.55;box-shadow:none;animation-duration:.7s!important;--dx:-14px}
+@keyframes spada{to{transform:translate3d(var(--dx,10px),170px,0)}}
+@media(prefers-reduced-motion:reduce){#scena .opad i{animation:none;top:var(--y)}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1244,63 +1230,21 @@ function fallback(){if(db)return;for(const n of Object.keys(state))state[n]=loca
 }
 </script>
 <script>
-// Start: 2D illustrated house (SVG, Komiks style). Day/night and weather come from #pogoda (window.domekPogoda + 'domek-pogoda' event); tap a window to switch the lights.
+// Start: illustration of our house. Picks img/dom/<pora-pogoda>.webp from #pogoda data (window.domekPogoda, 'domek-pogoda' event) and adds falling snow/rain on top.
 {
-const box=document.getElementById('scena'),rnd=(a,b)=>a+Math.random()*(b-a),f=n=>n.toFixed(1);
-const pine=(x,y,s,c='#5fb36a')=>`<g class="drz" transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-8" width="6" height="10" fill="#9b6a48"/><path d="M0-58 13-36H6L18-20H8L22-6H-22L-8-20H-18L-6-36H-13Z" fill="${c}"/><path class="sn" d="M0-58 8-44 3-42-1-45-5-42-8-44ZM-11-21-6-26 0-23 6-26 12-21 8-20-18-20Z" fill="#fff"/></g>`;
-const tree=(x,y,s)=>`<g class="drz" transform="translate(${x} ${y}) scale(${s})"><path d="M-3 0V-22H3V0Z" fill="#9b6a48"/><path d="M-20-24C-27-28-24-42-14-42-12-52 2-56 9-48 19-50 26-40 21-31 25-22 15-15 7-19 0-13-12-15-14-21-18-19-21-22-20-24Z" fill="#7ccf7a"/><path d="M-6-40C-2-44 6-44 9-40" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/><path class="sn" d="M-14-42C-12-52 2-56 9-48 15-50 20-46 21-42 14-45 4-46-2-44Z" fill="#fff"/></g>`;
-const bush=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-16 0C-22-2-20-14-11-12-9-20 4-21 7-13 16-15 20-4 14 0Z" fill="#6cbf74"/><g stroke-width="1.2"><circle cx="-8" cy="-9" r="2.4" fill="#ff7aa8"/><circle cx="2" cy="-14" r="2.4" fill="#ffd166"/><circle cx="9" cy="-6" r="2.4" fill="#fff"/></g></g>`;
-const cloud=(x,y,s,d)=>`<g class="chm" style="--d:${d}s"><path transform="translate(${x} ${y}) scale(${s})" d="M-30 8C-40 8-40-6-28-6-28-18-10-22-4-12 0-24 22-24 24-8 36-10 40 8 28 8Z" fill="#fff"/></g>`;
-let pick='';for(let x=96;x<=706;x+=9)if(x<380||x>420)pick+=`<path d="M${x} 162V146l3-4 3 4V162Z"/>`;
-let stars='';for(let i=0;i<26;i++)stars+=`<circle cx="${f(rnd(10,790))}" cy="${f(rnd(6,80))}" r="${f(rnd(.8,1.8))}" style="animation-delay:-${f(rnd(0,3))}s"/>`;
-let snow='',rain='';for(let i=0;i<70;i++){snow+=`<circle cx="${f(rnd(0,800))}" cy="${f(rnd(-10,170))}" r="${f(rnd(1.4,2.8))}" style="animation-duration:${f(rnd(5,10))}s;animation-delay:-${f(rnd(0,10))}s"/>`;rain+=`<path d="M${f(rnd(0,820))} ${f(rnd(-20,170))}l-3 10" style="animation-duration:${f(rnd(.6,.9))}s;animation-delay:-${f(rnd(0,1))}s"/>`}
-const win=(x,id)=>`<g class="okno" data-w="${id}"><rect x="${x}" y="100" width="26" height="22" rx="1.5" class="sz"/><path d="M${x+13} 100v22M${x} 111h26" stroke="#fff" stroke-width="2.4"/><rect x="${x}" y="100" width="26" height="22" rx="1.5" fill="none"/></g>`;
-box.innerHTML=`<svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Domek">
-<defs><linearGradient id="nb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="n1"/><stop offset="1" class="n2"/></linearGradient>
-<radialGradient id="poswiata"><stop offset="0" stop-color="#ffd66b" stop-opacity=".75"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient></defs>
-<rect width="800" height="180" fill="url(#nb)"/>
-<g class="gw">${stars}</g>
-<g class="slo" transform="translate(612 40)"><g class="pr" stroke="#ffb937" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-26V-33" transform="rotate(${a})"/>`).join('')}</g><circle r="18" fill="#ffc861"/><path d="M-9-6a10 10 0 0 1 8-6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/></g>
-<g class="ks" transform="translate(612 38)"><path d="M10-16A17 17 0 1 0 14 12 14 14 0 1 1 10-16Z" fill="#fff4cf"/></g>
-${cloud(130,36,1,70)}${cloud(520,22,.75,90)}<g class="duzo">${cloud(330,30,1.2,80)}${cloud(700,46,1,60)}${cloud(40,58,.9,100)}</g>
-<g class="ink">
-<path class="w2" d="M0 128C70 104 150 100 230 118 330 98 420 104 500 116 600 96 700 100 800 120V180H0Z"/>
-<path class="w1" d="M0 142C120 124 220 128 330 140H470C580 126 690 126 800 138V180H0Z"/>
-${pine(118,150,.8,'#58a868')}${tree(176,152,.9)}${pine(640,150,.85,'#58a868')}${tree(712,154,.8)}
-${pine(292,150,1)}${pine(270,156,.75,'#4faa6b')}${tree(510,150,1)}
-<path class="ziemia" d="M0 150C200 144 600 144 800 150V180H0Z"/>
-<rect x="426" y="38" width="17" height="30" fill="#d9776a"/><rect x="423" y="34" width="23" height="7" fill="#8f8aa3"/>
-<rect x="340" y="86" width="120" height="64" fill="#fff6ea"/><rect x="336" y="146" width="128" height="6" fill="#d6cfe6"/>
-<path d="M326 92 400 40 474 92Z" fill="#ff8f7a"/>
-<path d="M342 81 400 40 458 81M358 70 400 40 442 70" fill="none" stroke="#e9705c" stroke-width="2.4"/>
-<path class="sn" d="M326 92 400 40 474 92 466 92 400 48 334 92ZM400 40 414 50 405 53 398 48 390 53 385 50Z" fill="#fff"/>
-<circle cx="400" cy="70" r="8" class="sz"/>
-<rect x="388" y="112" width="24" height="38" fill="#8b5cf6"/><circle cx="406" cy="132" r="2" fill="#ffd166"/>
-<path d="M383 110 386 104H414L417 110Z" fill="#ff8f7a"/><rect x="380" y="150" width="40" height="5" fill="#d6cfe6"/>
-${win(352,'l')}${win(422,'p')}
-<rect x="348" y="124" width="34" height="5" fill="#b9825a"/><rect x="418" y="124" width="34" height="5" fill="#b9825a"/>
-<path d="M343 100h7v22h-7ZM380 100h7v22h-7ZM413 100h7v22h-7ZM450 100h7v22h-7Z" fill="#7cc9a9"/>
-<circle class="lamp" cx="422" cy="98" r="3.4"/>
-<g fill="#d8d3e6"><ellipse cx="400" cy="160" rx="9" ry="2.6"/><ellipse cx="396" cy="167" rx="10" ry="3"/><ellipse cx="402" cy="175" rx="11" ry="3.2"/></g>
-${bush(350,152)}${bush(456,152)}
-<g transform="translate(318 152)"><rect x="-8" y="-20" width="16" height="20" fill="#5aa9e6"/><rect x="-10" y="-23" width="20" height="4" fill="#3d8fd0"/></g>
-<g class="balwan" transform="translate(240 158)"><circle r="10" cy="-8" fill="#fff"/><circle r="7" cy="-23" fill="#fff"/><path d="M1-24h7l-7 2Z" fill="#ff9a3c" stroke-width="1"/></g>
-<g fill="#fff" stroke-width="1.8">${pick}<path d="M92 150H382M418 150H710M92 157H382M418 157H710" fill="none" stroke-width="2"/></g>
-<g transform="translate(432 160)"><rect x="-1.5" y="-18" width="3" height="18" fill="#9b6a48"/><rect x="-8" y="-26" width="16" height="10" rx="3" fill="#ff8f7a"/></g>
-</g>
-<g class="dym">${[0,1,2,3].map(i=>`<circle cx="434" cy="30" r="5" style="animation-delay:-${i}s"/>`).join('')}</g>
-<rect class="noc-z" width="800" height="180"/>
-<g class="swiatla"><circle cx="365" cy="111" r="24" fill="url(#poswiata)"/><circle cx="435" cy="111" r="24" fill="url(#poswiata)"/><circle cx="422" cy="98" r="14" fill="url(#poswiata)"/><g fill="#ffd66b" stroke="#2d2a32" stroke-width="2.2"><rect x="352" y="100" width="26" height="22" rx="1.5"/><rect x="422" y="100" width="26" height="22" rx="1.5"/><circle cx="400" cy="70" r="8"/><circle cx="422" cy="98" r="3.4"/></g><path d="M365 100v22M352 111h26M435 100v22M422 111h26" stroke="#fff6ea" stroke-width="2.4"/></g>
-<g class="platki" fill="#fff" stroke="#9fb0d6" stroke-width=".8">${snow}</g>
-<g class="krople" stroke="#6f95c9" stroke-width="1.6" stroke-linecap="round">${rain}</g>
-<rect class="blysk" width="800" height="180" fill="#fff"/>
-</svg>`;
-let manual=null;
-const apply=()=>{const c=window.domekPogoda,h=new Date().getHours(),k=c?.weather_code??0,night=c?c.is_day===0:(h<7||h>=16);
-  const cl=box.classList;cl.toggle('noc',night);cl.toggle('chmury',k>=2);cl.toggle('pochm',k===3||k===45||k===48||k>=51);
-  cl.toggle('snieg',[71,73,75,77,85,86].includes(k));cl.toggle('deszcz',(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95);cl.toggle('burza',k>=95);
-  cl.toggle('dymi',!c||c.temperature_2m<12);cl.toggle('swieci',manual??night)};
-box.addEventListener('click',e=>{if(!e.target.closest('.okno'))return;manual=!box.classList.contains('swieci');apply()});
+const box=document.getElementById('scena');
+let p='';for(let i=0;i<50;i++){const s=(2+Math.random()*3).toFixed(1);p+=`<i style="left:${(Math.random()*100).toFixed(1)}%;--y:${(Math.random()*90).toFixed(0)}%;width:${s}px;height:${s}px;animation-duration:${(4+Math.random()*5).toFixed(1)}s;animation-delay:-${(Math.random()*9).toFixed(1)}s"></i>`}
+box.innerHTML=`<img alt="Nasz dom" decoding="async"><div class="opad">${p}</div>`;
+const img=box.querySelector('img');
+const pick=c=>{const k=c?.weather_code??0,h=new Date().getHours(),night=c?c.is_day===0:(h<7||h>=16);
+  const snow=[71,73,75,77,85,86].includes(k),rain=(k>=51&&k<=67)||(k>=80&&k<=82)||k>=95;
+  return {snow,rain,file:night?(snow?'noc-snieg':rain?'noc-deszcz':k===45?'noc-mgla':k===48?'noc-mgla-snieg':'noc'):snow?'snieg':rain||k===3?'deszcz':k===45||k===48?'mgla':'dzien'}};
+const apply=()=>{const w=pick(window.domekPogoda),src='img/dom/'+w.file+'.webp';
+  box.classList.toggle('snieg',w.snow);box.classList.toggle('deszcz',w.rain);
+  if(img.getAttribute('src')!==src){img.classList.add('old');const n=new Image();n.onload=()=>{img.src=src;img.classList.remove('old')};n.src=src}};
+{ // self-check of the image choice
+  const t=(k,d)=>pick({weather_code:k,is_day:d}).file;
+  console.assert(t(0,1)==='dzien'&&t(0,0)==='noc'&&t(73,1)==='snieg'&&t(73,0)==='noc-snieg'&&t(63,1)==='deszcz'&&t(63,0)==='noc-deszcz'&&t(45,1)==='mgla'&&t(45,0)==='noc-mgla'&&t(48,0)==='noc-mgla-snieg'&&t(3,1)==='deszcz','scena pick')}
 addEventListener('domek-pogoda',apply);apply();
 }
 </script>
