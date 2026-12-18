@@ -304,6 +304,7 @@ html.xmas{--xs:inline}
 #profil input.sw:checked{background:var(--hot)}#profil input.sw:checked::before{transform:translateX(20px)}
 #profil .pnote{margin:0;font-size:14px;color:var(--soft);font-weight:600;line-height:1.4}
 #profil .pout{color:var(--bad)}
+#profil .papk{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:14px;background:var(--hot);color:#fff;font-weight:800;text-decoration:none}
 #profil .pweek{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 #profil .pweek button{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;min-height:84px;border-radius:14px;background:#fff;border:1.5px solid var(--edge,#e4dff0);font-size:13px}
 #profil .pweek button b{font-size:14px;text-transform:uppercase}#profil .pweek button svg{width:26px;height:26px;color:var(--k-podroz)}
@@ -1070,6 +1071,8 @@ async function profileInit(sb,session,nm){
    </section>
    <section data-pt="konto" hidden>
     <div class="card"><label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1.12–6.01)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label></div>
+    <div class="card"><h4><svg aria-hidden="true"><use href="#phone"/></svg>Widżet na Androida</h4><p class="pnote">Apka Domek z widżetem na ekran główny telefonu: pogoda, najbliższe pociągi, wywozy i rachunki. Pobierz plik na telefonie, otwórz go i zezwól na instalację, potem zaloguj się w apce tym samym loginem.</p>
+     <a class="papk" href="https://github.com/kamil787pl/domek/releases/latest/download/domek.apk">Pobierz apkę (APK)</a></div>
     <button type="button" id="pOut" class="pout">Wyloguj</button></section></div>`;
   document.body.append(el);
   const tab=t=>{try{localStorage.setItem('domek-ptab',t)}catch{}el.querySelectorAll('[data-ptab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ptab===t));el.querySelectorAll('[data-pt]').forEach(x=>x.hidden=x.dataset.pt!==t)};
