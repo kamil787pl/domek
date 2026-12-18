@@ -13,6 +13,7 @@ const val WEB_URL = "https://kamil787pl.github.io/domek/"
 const val WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=52.137&longitude=17.309&current=temperature_2m,weather_code,is_day&timezone=Europe%2FWarsaw"
 
 class HttpError(val code: Int, body: String) : Exception("HTTP $code: ${body.take(200)}")
+class NotMember : Exception("not a Domek member")
 
 object Data {
     fun prefs(ctx: Context) = ctx.getSharedPreferences("domek", Context.MODE_PRIVATE)
@@ -55,6 +56,9 @@ object Data {
         val email = if ("@" in v) v else "$v@domek.local"
         val body = JSONObject().put("email", email).put("password", password).toString()
         saveSession(ctx, http("$SB_URL/auth/v1/token?grant_type=password", "POST", body))
+        // same Supabase project as Licznik siłowni, so other accounts log in fine but see no Domek data
+        val member = runCatching { http("$SB_URL/rest/v1/rpc/domek_is_member", "POST", "{}", prefs(ctx).getString("access", null)).trim() == "true" }.getOrDefault(true)
+        if (!member) { logout(ctx); throw NotMember() }
     }
 
     fun logout(ctx: Context) = prefs(ctx).edit().clear().apply()
@@ -86,7 +90,11 @@ object Data {
             p.edit().putString("docs", http("$SB_URL/rest/v1/domek_docs?select=coll,data&coll=in.(terminy,rachunki,wydarzenia)", token = t))
                 .putLong("updated", System.currentTimeMillis()).apply()
         }
-        runCatching { p.edit().putString("trains", http("$SB_URL/functions/v1/domek-pociagi", "POST", "{}", t)).apply() }
+        try {
+            p.edit().putString("trains", http("$SB_URL/functions/v1/domek-pociagi", "POST", "{}", t)).apply()
+        } catch (e: HttpError) {
+            if (e.code == 403) logout(ctx) // signed in with an account that is not a Domek member
+        } catch (_: Exception) {}
     }
 
     // ---- parsing cached JSON into Logic types ----

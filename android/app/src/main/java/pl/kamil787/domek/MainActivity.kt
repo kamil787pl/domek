@@ -48,7 +48,7 @@ class MainActivity : Activity() {
             val err = runCatching { Data.login(this, name, p) }.exceptionOrNull()
             if (err == null) Data.refresh(this)
             runOnUiThread {
-                if (err != null) return@runOnUiThread msg(if (err is HttpError) "Nie udało się zalogować: zły login lub hasło." else "Brak połączenia z internetem.")
+                if (err != null) return@runOnUiThread msg(when (err) { is NotMember -> "To konto nie ma dostępu do Domku. Zaloguj się loginem z Domku, np. Kamil."; is HttpError -> "Nie udało się zalogować: zły login lub hasło."; else -> "Brak połączenia z internetem." })
                 pass.setText("")
                 DomekWidget.renderAll(this)
                 show()
