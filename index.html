@@ -1071,8 +1071,9 @@ async function profileInit(sb,session,nm){
    </section>
    <section data-pt="konto" hidden>
     <div class="card"><label class="prow"><span><b>Świąteczny klimat</b><small>śnieg, lampki na domku, odliczanie do Wigilii</small></span><select id="pXmas"><option value="">Sam (1.12–6.01)</option><option value="on">Zawsze</option><option value="off">Wyłączony</option></select></label></div>
-    <div class="card"><h4><svg aria-hidden="true"><use href="#phone"/></svg>Widżet na Androida</h4><p class="pnote">Apka Domek z widżetem na ekran główny telefonu: pogoda, najbliższe pociągi, wywozy i rachunki. Pobierz plik na telefonie, otwórz go i zezwól na instalację, potem zaloguj się w apce tym samym loginem.</p>
-     <a class="papk" href="https://github.com/kamil787pl/domek/releases/latest/download/domek.apk">Pobierz apkę (APK)</a></div>
+    <div class="card"><h4><svg aria-hidden="true"><use href="#phone"/></svg>Widżet na Androida</h4><p class="pnote">Apka Domek z widżetem na ekran główny telefonu: pogoda, najbliższe pociągi, wywozy i rachunki. Pobierz plik na telefonie, otwórz go i zezwól na instalację, potem stuknij „Zaloguj apkę na tym telefonie”.</p>
+     <a class="papk" href="https://github.com/kamil787pl/domek/releases/latest/download/domek.apk">Pobierz apkę (APK)</a>
+     <button type="button" id="pApka" hidden>Zaloguj apkę na tym telefonie</button></div>
     <button type="button" id="pOut" class="pout">Wyloguj</button></section></div>`;
   document.body.append(el);
   const tab=t=>{try{localStorage.setItem('domek-ptab',t)}catch{}el.querySelectorAll('[data-ptab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ptab===t));el.querySelectorAll('[data-pt]').forEach(x=>x.hidden=x.dataset.pt!==t)};
@@ -1081,6 +1082,12 @@ async function profileInit(sb,session,nm){
   $('who').onclick=open;$('who').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
   $('pClose').onclick=close;el.onclick=e=>{if(e.target===el)close()};addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   $('pOut').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>location.reload());
+  // Android app login without a password: domek-apka gives a one-time code, the intent hands it to the app (no app: download page)
+  if(/Android/i.test(navigator.userAgent)){const b=$('pApka');b.hidden=false;b.onclick=async()=>{b.textContent='Łączę…';
+    const{data}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/domek-apka',{method:'POST',headers:{Authorization:'Bearer '+data.session?.access_token}}).then(r=>r.json()).catch(()=>({}));
+    b.textContent=r.th?'Zaloguj apkę na tym telefonie':'Nie udało się, stuknij ponownie';if(!r.th)return;
+    location.href='intent://login?th='+encodeURIComponent(r.th)+'#Intent;scheme=domek;package=pl.kamil787.domek;S.browser_fallback_url='+encodeURIComponent('https://github.com/kamil787pl/domek/releases/latest/download/domek.apk')+';end'};
+    if(location.hash==='#apka'){history.replaceState(null,'',location.pathname+location.search);tab('konto');el.hidden=false;b.scrollIntoView({block:'center'})}}
   try{$('pXmas').value=localStorage.getItem('domek-xmas')||''}catch{}
   $('pXmas').onchange=()=>window.domekXmas?.($('pXmas').value);
   // prefs (shared across this person's devices)

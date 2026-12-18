@@ -56,6 +56,17 @@ object Data {
         val email = if ("@" in v) v else "$v@domek.local"
         val body = JSONObject().put("email", email).put("password", password).toString()
         saveSession(ctx, http("$SB_URL/auth/v1/token?grant_type=password", "POST", body))
+        checkMember(ctx)
+    }
+
+    /** One-time code from the web app's profile (edge fn domek-apka): its own new session, no password typed. */
+    fun loginWithCode(ctx: Context, code: String) {
+        val body = JSONObject().put("type", "magiclink").put("token_hash", code).toString()
+        saveSession(ctx, http("$SB_URL/auth/v1/verify", "POST", body))
+        checkMember(ctx)
+    }
+
+    private fun checkMember(ctx: Context) {
         // same Supabase project as Licznik siłowni, so other accounts log in fine but see no Domek data
         val member = runCatching { http("$SB_URL/rest/v1/rpc/domek_is_member", "POST", "{}", prefs(ctx).getString("access", null)).trim() == "true" }.getOrDefault(true)
         if (!member) { logout(ctx); throw NotMember() }
