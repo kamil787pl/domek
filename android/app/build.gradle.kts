@@ -37,5 +37,6 @@ android {
 }
 
 dependencies {
+    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.5.0")
     testImplementation("junit:junit:4.13.2")
 }
