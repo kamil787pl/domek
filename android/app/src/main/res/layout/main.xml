@@ -6,6 +6,9 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="20dp"
             android:text="Widżet na ekran główny: pogoda, pociągi, wywozy i rachunki." android:textSize="15sp" android:textColor="#FF475569" />
         <LinearLayout android:id="@+id/form" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <Button android:id="@+id/viaweb" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Zaloguj przez Domek (bez hasła)" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="16dp" android:textSize="14sp" android:textColor="#FF475569"
+                android:text="Otworzy się Domek w przeglądarce. Stuknij tam „Zaloguj apkę na tym telefonie”. Albo wpisz login i hasło:" />
             <EditText android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Login (np. Kamil)" android:inputType="textPersonName" android:autofillHints="username" />
             <EditText android:id="@+id/pass" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Hasło" android:inputType="textPassword" android:autofillHints="password" />
             <Button android:id="@+id/login" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Zaloguj" />

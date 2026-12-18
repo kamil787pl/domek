@@ -18,6 +18,7 @@ class MainActivity : Activity() {
         super.onCreate(state)
         setContentView(R.layout.main)
         findViewById<Button>(R.id.login).setOnClickListener { login() }
+        findViewById<Button>(R.id.viaweb).setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$WEB_URL#apka"))) }
         findViewById<Button>(R.id.logout).setOnClickListener { Data.logout(this); DomekWidget.renderAll(this); show() }
         findViewById<Button>(R.id.pin).setOnClickListener {
             val mgr = getSystemService(AppWidgetManager::class.java)
@@ -26,6 +27,19 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.open).setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WEB_URL))) }
         show()
+        handle(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    // domek://login?th=<code>, opened by the button in the web app's profile
+    private fun handle(intent: Intent?) {
+        val code = intent?.data?.takeIf { it.scheme == "domek" }?.getQueryParameter("th") ?: return
+        setIntent(Intent())
+        signIn { Data.loginWithCode(this, code) }
     }
 
     private fun msg(s: String) { findViewById<TextView>(R.id.msg).text = s }
@@ -42,13 +56,18 @@ class MainActivity : Activity() {
         val name = findViewById<EditText>(R.id.name).text.toString()
         val pass = findViewById<EditText>(R.id.pass)
         if (name.isBlank() || pass.text.isEmpty()) return msg("Wpisz login i hasło.")
-        msg("Loguję…")
         val p = pass.text.toString()
+        signIn { Data.login(this, name, p) }
+    }
+
+    private fun signIn(doLogin: () -> Unit) {
+        msg("Loguję…")
+        val pass = findViewById<EditText>(R.id.pass)
         thread {
-            val err = runCatching { Data.login(this, name, p) }.exceptionOrNull()
+            val err = runCatching(doLogin).exceptionOrNull()
             if (err == null) Data.refresh(this)
             runOnUiThread {
-                if (err != null) return@runOnUiThread msg(when (err) { is NotMember -> "To konto nie ma dostępu do Domku. Zaloguj się loginem z Domku, np. Kamil."; is HttpError -> "Nie udało się zalogować: zły login lub hasło."; else -> "Brak połączenia z internetem." })
+                if (err != null) return@runOnUiThread msg(when (err) { is NotMember -> "To konto nie ma dostępu do Domku. Zaloguj się loginem z Domku, np. Kamil."; is HttpError -> "Nie udało się zalogować. Spróbuj jeszcze raz."; else -> "Brak połączenia z internetem." })
                 pass.setText("")
                 DomekWidget.renderAll(this)
                 show()
