@@ -8,12 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
-import com.google.androidbrowserhelper.trusted.LauncherActivity
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -59,7 +59,7 @@ class DomekWidget : AppWidgetProvider() {
         fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
             val v = RemoteViews(ctx.packageName, R.layout.widget)
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            val open = Intent(ctx, if (Data.loggedIn(ctx)) LauncherActivity::class.java else MainActivity::class.java)
+            val open = if (Data.loggedIn(ctx)) Intent(Intent.ACTION_VIEW, Uri.parse(WEB_URL)) else Intent(ctx, MainActivity::class.java)
             v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(ctx, 0, open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags))
             v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(ctx, 1,
                 Intent(ctx, DomekWidget::class.java).setAction(REFRESH), flags))
