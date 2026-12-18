@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_desc">Pogoda, pociągi, wywozy i rachunki z Domku</string>
-    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://kamil787pl.github.io\"}}]</string>
-    <color name="sky">#FFCFE4F6</color>
 </resources>
