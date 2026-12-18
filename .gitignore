@@ -1,3 +1,7 @@
 klucz-plk.txt
 *.key
 .env
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
