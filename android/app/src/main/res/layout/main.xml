@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true" android:background="#FFEAF2FB">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mój Domek" android:textSize="28sp" android:textStyle="bold" android:textColor="#FF0F172A" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="20dp"
+            android:text="Widżet na ekran główny: pogoda, pociągi, wywozy i rachunki." android:textSize="15sp" android:textColor="#FF475569" />
+        <LinearLayout android:id="@+id/form" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <EditText android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Login (np. Kamil)" android:inputType="textPersonName" android:autofillHints="username" />
+            <EditText android:id="@+id/pass" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Hasło" android:inputType="textPassword" android:autofillHints="password" />
+            <Button android:id="@+id/login" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Zaloguj" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/signed" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/who" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#FF0F172A" />
+            <Button android:id="@+id/pin" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Dodaj widżet na ekran główny" />
+            <Button android:id="@+id/open" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Otwórz Domek" />
+            <Button android:id="@+id/logout" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Wyloguj" />
+        </LinearLayout>
+        <TextView android:id="@+id/msg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textSize="15sp" android:textColor="#FF166534" />
+    </LinearLayout>
+</ScrollView>
