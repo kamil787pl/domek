@@ -454,13 +454,34 @@ h2 .hi{width:38px;height:38px}
 @media(min-width:1100px){.calg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 @media(min-width:600px){#mcal .cd>span:first-child{text-align:left;padding-left:3px}#mcal .cd.now>span:first-child{align-self:start;padding:0}
  #mcal .cd{padding:6px 4px}#mcal .cl i,#mcal .cd.now .cl i{font-size:12px;font-weight:700;letter-spacing:-.01em;padding:2px 4px 2px 5px;border-radius:5px;overflow-wrap:anywhere;hyphens:manual;background:color-mix(in srgb,var(--c,#888) 15%,#fff);color:color-mix(in srgb,var(--c,#666) 62%,#000);border-left:3px solid var(--c,#888)}}
-/* Energia: one row per reading; the bar is the daily average */
+/* Energia: chart comparing years, then the list of readings */
 #ener .sum .t2{flex:1;min-width:0}#ener .sum strong{flex:none}
-.enyr{display:flex;justify-content:space-between;margin:18px 0 4px}
-.enrow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 8.5em 6em 40px;gap:4px 12px}
-.enp{font-weight:700}.end{text-align:right;white-space:nowrap}.enrow .amt{text-align:right}
-.enb{height:14px;border-radius:4px;background:#eef3f8}.enb i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--c)}
-@container (max-width:560px){#ener .sum{display:block}#ener .sum strong{display:block;margin-top:6px}.enp{white-space:nowrap}.enrow{gap:4px 8px;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"p k x" "b d x"}.enp{grid-area:p}.enb{grid-area:b;align-self:center;height:10px}.enrow .end{grid-area:d}.enrow .amt{grid-area:k}.enrow .x{grid-area:x}}
+#enSum,#enZl{display:block;text-align:right}
+.ensw{display:inline-flex;gap:4px;background:#eaf1f8;border-radius:12px;padding:4px;margin-top:18px}.ensw[hidden]{display:none}
+.ensw button{min-height:40px;padding:0 18px;border-radius:9px;font-weight:700}.ensw button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #14233a26}
+#enChart{margin:10px 0 6px}
+.enleg{display:flex;gap:16px;justify-content:flex-end;font-size:14px;font-weight:700;color:var(--soft)}
+.enleg i,.entv i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.enplot{position:relative;display:flex;height:250px;padding:14px 0 0 38px}
+.engrid{position:absolute;left:0;right:0;top:14px;bottom:30px;pointer-events:none}
+.engrid i{position:absolute;left:38px;right:0;border-top:1px solid #e3eaf1}
+.engrid span{position:absolute;right:100%;top:-9px;padding-right:8px;font-style:normal;font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
+#enChart .eng{position:relative;flex:1 1 0;min-width:0;height:auto;min-height:0;padding:0;display:flex;flex-direction:column;border:0;border-radius:12px;background:none}
+#enChart .eng.on{background:#fff3d9aa}
+.enbars{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 3px}
+.enbars i{flex:0 1 26px;min-height:3px;border-radius:7px 7px 0 0}
+.enlab{height:30px;line-height:30px;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}.eng.on .enlab{color:var(--ink);font-weight:800}
+.entip{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;background:#fff8e8;border-radius:16px;padding:12px 16px;margin-top:10px}
+.entv{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:4px;font-size:15px;color:var(--soft);font-weight:600}.entv strong{color:var(--ink);margin-left:8px;font-size:17px}.entv small{margin-left:8px;font-size:14px}
+#enAll>summary{font-size:16px;color:var(--ink);padding:12px 0}
+.enyr{display:flex;justify-content:space-between;margin:12px 0 4px}
+.enrow{display:grid;grid-template-columns:minmax(0,1fr) auto 6em 40px;gap:4px 12px}
+.enp{font-weight:700;white-space:nowrap}.end{text-align:right;white-space:nowrap}.enrow .amt{text-align:right}
+@container (max-width:560px){#ener .sum{display:block}#ener .sum strong{display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:6px}
+ .enplot{height:220px;padding-left:34px}.engrid i{left:34px}.engrid span{font-size:11px;padding-right:6px}.enlab{font-size:11px;letter-spacing:-.02em}.enbars{gap:1px;padding:0 2px}.enbars i{border-radius:5px 5px 0 0}
+ .entv{display:grid;gap:4px}.entv span{display:flex;align-items:center}.entv strong{margin-left:auto}.entv small{min-width:5.2em;text-align:right}
+ .enrow{gap:0 8px;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"p k x" "p d x"}.enp{grid-area:p}.enrow .end{grid-area:d}.enrow .amt{grid-area:k}.enrow .x{grid-area:x}}
+@container (max-width:280px){.enlab{font-size:9.5px}}
 /* seven tabs: on phones width follows the label, on tablets tighter so they stay in one row */
 @media(max-width:700px){.tabs{gap:0;padding-left:4px;padding-right:4px}.tabs a{flex:1 1 auto;padding:6px 1px}}
 @media(max-width:400px){.tabs a{font-size:10.5px;letter-spacing:-.02em}}
@@ -667,12 +688,14 @@ h1{padding-bottom:6px}/* room for descenders (j, ó) above the tinted tab bar */
  </section></div>
  <div class="tab narrow" data-tab="energia" hidden><section class="box" id="ener" style="--c:#e5a400">
   <h2><span class="hi"><svg><use href="#bolt"/></svg></span>Energia</h2>
-  <div class="sum"><span class="t2">Ostatnie 12 miesięcy<br><span class="meta" id="enCmp"></span></span><strong id="enSum">0 kWh</strong></div>
-  <div id="enList"></div>
-  <p class="note bhint">Pasek pokazuje średnie zużycie na dzień, bo okresy między odczytami mają różną długość.</p>
+  <div class="sum"><span class="t2">Ostatnie 12 miesięcy<br><span class="meta" id="enCmp"></span></span><strong><span id="enSum">0 kWh</span><span id="enZl"></span></strong></div>
+  <div class="ensw" id="enUnit" role="group" aria-label="Co pokazać na wykresie"><button type="button" class="x" data-enu="kwh" aria-pressed="true">Zużycie</button><button type="button" class="x" data-enu="zl" aria-pressed="false">Koszt</button></div>
+  <div id="enChart"></div>
+  <p class="note" id="enPart" hidden></p>
+  <details id="enAll"><summary>Wszystkie odczyty</summary><div id="enList"></div></details>
   <button type="button" id="enOpen" class="bopen">+ Dodaj odczyt</button>
   <form class="form" id="enForm" hidden>
-   <div class="two"><label>Od<input type="date" id="enFrom" required></label><label>Do<input type="date" id="enTo" required></label><label>Zużycie (kWh)<input type="number" id="enKwh" min="0" step="any" required></label></div>
+   <div class="two"><label>Od<input type="date" id="enFrom" required></label><label>Do<input type="date" id="enTo" required></label><label>Zużycie (kWh)<input type="number" id="enKwh" min="0" step="any" required></label><label>Kwota z faktury, zł (opcjonalnie)<input type="number" id="enAmt" min="0" step="0.01"></label></div>
    <div class="chips"><button class="pri">Dodaj</button><button type="button" id="enCancel">Anuluj</button></div>
   </form>
  </section></div>
@@ -908,28 +931,58 @@ const noId=({id,...r})=>r;
 function undo(msg,fn){let el=$('undo');if(!el){el=document.createElement('div');el.id='undo';el.setAttribute('role','status');document.body.append(el)}
   el.innerHTML=`<span>${esc(msg)}</span><button type="button">Cofnij</button>`;el.hidden=false;el.querySelector('button').onclick=()=>{el.hidden=true;fn()};clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
 // electricity readings: {from,to,kwh}; periods differ in length, so bars compare the daily average
+const zl0=n=>Math.round(n).toLocaleString('pl-PL')+'\u00a0zł';
 const kwh=n=>Math.round(n).toLocaleString("pl-PL")+"\u00a0kWh";
 // usage between two dates; a period cut by the range counts proportionally to its days
 const used=(l,a,b)=>l.reduce((s,r)=>s+r.kwh*Math.max(0,diff(r.from>a?r.from:a,r.to<b?r.to:b))/diff(r.from,r.to),0);
 { const l=[{from:'2025-12-31',to:'2026-02-28',kwh:590},{from:'2026-02-28',to:'2026-03-31',kwh:310}];
   console.assert(used(l,'2025-12-31','2026-03-31')===900&&used(l,'2026-02-18','2026-03-31')===410,'used') }
+// two-month usage per year side by side; a bar appears only when readings cover the whole two months (1 day of slack for gaps in Enea's data)
+// money rows share the shape of usage rows, so used()/enBar() work for both; an invoice may span several readings (zlFrom)
+const zlRows=l=>l.filter(r=>r.zl!=null).map(r=>({from:r.zlFrom||r.from,to:r.to,kwh:r.zl}));
+const EN_MON=['styczeń–luty','marzec–kwiecień','maj–czerwiec','lipiec–sierpień','wrzesień–październik','listopad–grudzień'],EN_COL=['#e08a00','#f3c765','#b7c3cf'];
+const enFmt=n=>enUnit==='zl'?zl0(n):kwh(n);
+let enSel=null,enData=[],enUnit='kwh';
+const enBar=(l,y,i)=>{const a=ymd(new Date(y,i*2,0)),b=ymd(new Date(y,i*2+2,0));return used(l.map(r=>({...r,kwh:diff(r.from,r.to)})),a,b)>=diff(a,b)-1?used(l,a,b):null};
+{ const l=[{from:'2025-12-31',to:'2026-02-28',kwh:590},{from:'2026-02-28',to:'2026-03-31',kwh:310}];
+  console.assert(enBar(l,2026,0)===590&&enBar(l,2026,1)===null,'enBar') }
+function enChart(l){
+  const m=zlRows(l),top=+(l[0]?.to||'').slice(0,4),years=[top,top-1,top-2];
+  enData=top?EN_MON.map((n,i)=>({n,i,v:years.map(y=>{const kwh=enBar(l,y,i),zl=enBar(m,y,i);return{y,kwh,zl,k:enUnit==='zl'?zl:kwh}})})):[];
+  const all=enData.flatMap(g=>g.v.map(v=>v.k)).filter(k=>k!==null);$('enChart').hidden=!all.length;$('enUnit').hidden=!m.length;if(!all.length)return;
+  const max=Math.max(...all,1),step=[50,100,200,250,500,1000,2000,5000].find(s=>max/s<=4)||Math.ceil(max/4),H=Math.ceil(max/step)*step;
+  if(enSel===null||!enData[enSel].v.some(v=>v.k!==null))enSel=(enData.findLast(g=>g.v[0].k!==null)||enData.find(g=>g.v.some(v=>v.k!==null))).i;
+  $('enChart').innerHTML=`<div class="enleg">${years.map((y,j)=>all.length&&enData.some(g=>g.v[j].k!==null)?`<span><i style="background:${EN_COL[j]}"></i>${y}</span>`:'').reverse().join('')}</div>
+   <div class="enplot"><div class="engrid" aria-hidden="true">${Array.from({length:Math.round(H/step)+1},(_,i)=>`<i style="bottom:${i*step/H*100}%"><span>${(i*step).toLocaleString('pl-PL')}</span></i>`).join('')}</div>
+   ${enData.map(g=>`<button type="button" class="x eng" data-eng="${g.i}" aria-label="${g.n}: ${g.v.filter(v=>v.k!==null).map(v=>v.y+' '+enFmt(v.k)).join(', ')||'brak danych'}"><span class="enbars">${g.v.map((v,j)=>v.k===null?'':`<i style="height:${v.k/H*100}%;background:${EN_COL[j]}"></i>`).reverse().join('')}</span><span class="enlab">${g.n.split('–').map(m=>m.slice(0,3)).join('–')}</span></button>`).join('')}</div>
+   <div class="entip" id="enTip" aria-live="polite"></div>`;
+  enPick(enSel)}
+function enPick(i){enSel=i;const g=enData[i],[a,b]=g.v,p=a.k!==null&&b.k?Math.round((a.k/b.k-1)*100):null;
+  document.querySelectorAll('#enChart .eng').forEach(e=>{const on=+e.dataset.eng===i;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)});
+  $('enTip').innerHTML=`<b>${g.n[0].toUpperCase()+g.n.slice(1)}</b>${p===null?'':`<span class="meta">${p?Math.abs(p)+'% '+(p>0?'więcej':'mniej')+' niż rok wcześniej':'tyle samo co rok wcześniej'}</span>`}<div class="entv">${g.v.map((v,j)=>`<span><i style="background:${EN_COL[j]}"></i>${v.y}<strong>${v.k===null?'brak':enFmt(v.k)}</strong>${(o=>o===null?'':`<small>${enUnit==='zl'?kwh(o):zl0(o)}</small>`)(enUnit==='zl'?v.kwh:v.zl)}</span>`).reverse().join('')}</div>`}
+for(const t of ['click','pointerover','focusin'])$('enChart').addEventListener(t,e=>{const g=e.target.closest('.eng');if(g&&+g.dataset.eng!==enSel)enPick(+g.dataset.eng)});
 function energia(){
-  const l=[...state.energia].sort((a,b)=>b.to.localeCompare(a.to)),end=l[0]?.to,avg=r=>r.kwh/diff(r.from,r.to),max=Math.max(...l.map(avg),.01);
+  const l=[...state.energia].sort((a,b)=>b.to.localeCompare(a.to)),end=l[0]?.to,avg=r=>r.kwh/diff(r.from,r.to);
+  enChart(l);
   $('enSum').textContent=kwh(end?used(l,addMonths(end,-12),end):0);
+  const m=zlRows(l),y1=end&&addMonths(end,-12),paid=m[0]?.to===end&&m.at(-1)?.from<=y1?used(m,y1,end):0;$('enZl').textContent=paid?zl(paid):'';
+  const part=l.find(r=>r.part);$('enPart').hidden=!part;if(part)$('enPart').textContent='Zużycie do '+nice(part.to)+' '+part.to.slice(0,4)+' jest prawdopodobnie niepełne: w pliku Enei jest wtedy mało kWh w stosunku do kwot na fakturach. Koszty są z faktur.';
   let cmp='';
   if(end){const y=addMonths(end,-12),yy=addMonths(end,-24),prev=l.at(-1).from<=yy?used(l,yy,y):0,p=prev?Math.round((used(l,y,end)/prev-1)*100):0;
-    cmp='do '+nice(end)+' '+end.slice(0,4)+(prev?' · '+(p?Math.abs(p)+'% '+(p>0?'więcej':'mniej'):'tyle samo')+' niż rok wcześniej ('+kwh(prev)+')':'')}
+    cmp='do '+nice(end)+' '+end.slice(0,4)+(prev?' · '+(p?Math.abs(p)+'% '+(p>0?'więcej':'mniej'):'tyle samo')+' niż rok wcześniej ('+kwh(prev)+')':'')+(paid?' · średnio '+zl(paid/used(l,y,end))+' za kWh':'')}
   $('enCmp').textContent=cmp;
   const dm=s=>{const d=parse(s);return d.getDate()+' '+MON_S[d.getMonth()]};
   $('enList').innerHTML=l.length?[...new Set(l.map(r=>r.to.slice(0,4)))].map(y=>{const g=l.filter(r=>r.to.slice(0,4)===y),a=g.at(-1).from,b=g[0].to,part=(a>y+'-01-01'?' od '+dm(a):'')+(b<y+'-12-31'?' do '+dm(b):'');
-    return `<h3 class="ugrp enyr"><span>${y}</span><span>razem${part}: ${kwh(g.reduce((s,r)=>s+r.kwh,0))}</span></h3>`+g.map(r=>`<div class="row enrow"><span class="enp">${dm(r.from)} – ${dm(r.to)}</span><span class="enb" aria-hidden="true"><i style="width:${avg(r)/max*100}%"></i></span><span class="meta end">${avg(r).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1})} kWh/dzień</span><b class="amt">${kwh(r.kwh)}</b><button class="x" data-endel="${esc(r.id)}" aria-label="Usuń odczyt ${dm(r.from)} – ${dm(r.to)} ${y}">✕</button></div>`).join('')}).join(''):'<p class="empty">Nie ma jeszcze odczytów.</p>';
+    return `<h3 class="ugrp enyr"><span>${y}</span><span>razem${part}: ${kwh(g.reduce((s,r)=>s+r.kwh,0))}</span></h3>`+g.map(r=>`<div class="row enrow"><span class="enp">${dm(r.from)} – ${dm(r.to)}</span><span class="meta end">${avg(r).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1})} kWh/dzień${r.zl==null?'':'<br>'+(r.zlFrom?'faktura od '+dm(r.zlFrom)+': ':'')+zl(r.zl)}</span><b class="amt">${kwh(r.kwh)}</b><button class="x" data-endel="${esc(r.id)}" aria-label="Usuń odczyt ${dm(r.from)} – ${dm(r.to)} ${y}">✕</button></div>`).join('')}).join(''):'<p class="empty">Nie ma jeszcze odczytów.</p>';
 }
 const enShow=on=>{$('enForm').hidden=!on;$('enOpen').hidden=on;if(on){$('enForm').reset();enOk();$('enFrom').value=state.energia.map(r=>r.to).sort().at(-1)||'';$('enTo').focus()}};
 const enOk=()=>$('enTo').setCustomValidity('');
 $('enOpen').onclick=()=>enShow(true);$('enCancel').onclick=()=>enShow(false);$('enFrom').oninput=$('enTo').oninput=enOk;
+$('enUnit').onclick=e=>{const u=e.target.closest('[data-enu]')?.dataset.enu;if(!u)return;enUnit=u;document.querySelectorAll('[data-enu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.enu===u));energia()};
 $('enForm').onsubmit=e=>{e.preventDefault();const r={from:$('enFrom').value,to:$('enTo').value,kwh:+$('enKwh').value};
   const bad=r.to<=r.from?'Data „Do” musi być późniejsza niż „Od”':state.energia.some(x=>x.from<r.to&&x.to>r.from)?'Ten okres pokrywa się z odczytem, który już jest na liście':'';
   if(bad){$('enTo').setCustomValidity(bad);$('enTo').reportValidity();return}
+  if($('enAmt').value){r.zl=+$('enAmt').value;let f=r.from,p;while(p=state.energia.find(x=>x.to===f&&x.zl==null))f=p.from;if(f!==r.from)r.zlFrom=f} // one invoice covers earlier readings still without an amount
   safe(add('energia',r));enShow(false)};
 $('enList').onclick=e=>{const id=e.target.closest('[data-endel]')?.dataset.endel,x=state.energia.find(r=>r.id===id);if(x){safe(del('energia',id));undo('Usunięto odczyt: '+kwh(x.kwh),()=>safe(add('energia',noId(x))))}};
 $('pForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(n)safe(add('zakupy',{name:n,done:false,t:Date.now(),cat:guessCat(n)}));$('pName').value='';$('pName').focus()};
