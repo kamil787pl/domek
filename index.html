@@ -691,7 +691,7 @@ h1{padding-bottom:6px}/* room for descenders (j, ó) above the tinted tab bar */
   <div class="sum"><span class="t2">Ostatnie 12 miesięcy<br><span class="meta" id="enCmp"></span></span><strong><span id="enSum">0 kWh</span><span id="enZl"></span></strong></div>
   <div class="ensw" id="enUnit" role="group" aria-label="Co pokazać na wykresie"><button type="button" class="x" data-enu="kwh" aria-pressed="true">Zużycie</button><button type="button" class="x" data-enu="zl" aria-pressed="false">Koszt</button></div>
   <div id="enChart"></div>
-  <p class="note" id="enPart" hidden></p>
+  <p class="note" id="enSite" hidden></p>
   <details id="enAll"><summary>Wszystkie odczyty</summary><div id="enList"></div></details>
   <button type="button" id="enOpen" class="bopen">+ Dodaj odczyt</button>
   <form class="form" id="enForm" hidden>
@@ -966,7 +966,7 @@ function energia(){
   enChart(l);
   $('enSum').textContent=kwh(end?used(l,addMonths(end,-12),end):0);
   const m=zlRows(l),y1=end&&addMonths(end,-12),paid=m[0]?.to===end&&m.at(-1)?.from<=y1?used(m,y1,end):0;$('enZl').textContent=paid?zl(paid):'';
-  const part=l.find(r=>r.part);$('enPart').hidden=!part;if(part)$('enPart').textContent='Zużycie do '+nice(part.to)+' '+part.to.slice(0,4)+' jest prawdopodobnie niepełne: w pliku Enei jest wtedy mało kWh w stosunku do kwot na fakturach. Koszty są z faktur.';
+  const site=l.find(r=>r.bud);$('enSite').hidden=!site;if(site)$('enSite').textContent='Do '+nice(site.to)+' '+site.to.slice(0,4)+' był prąd budowlany, z innymi stawkami, więc tych kosztów nie porównuj z późniejszymi.';
   let cmp='';
   if(end){const y=addMonths(end,-12),yy=addMonths(end,-24),prev=l.at(-1).from<=yy?used(l,yy,y):0,p=prev?Math.round((used(l,y,end)/prev-1)*100):0;
     cmp='do '+nice(end)+' '+end.slice(0,4)+(prev?' · '+(p?Math.abs(p)+'% '+(p>0?'więcej':'mniej'):'tyle samo')+' niż rok wcześniej ('+kwh(prev)+')':'')+(paid?' · średnio '+zl(paid/used(l,y,end))+' za kWh':'')}

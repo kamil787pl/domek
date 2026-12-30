@@ -15,7 +15,7 @@ const DOCS=[
  ['terminy',{kind:'szambo',label:'Szambo',mode:'repeat',start:'2026-05-20',every:6,unit:'w'}],
  ['rachunki',{name:'Prąd',amount:120.5,due:'2026-06-15',monthly:false,paid:false}],
  ['rachunki',{name:'Internet',amount:60,due:'2026-06-08',monthly:true,paid:false}],
- ['energia',{from:'2024-04-30',to:'2025-04-30',kwh:1000}],
+ ['energia',{from:'2024-04-30',to:'2025-04-30',kwh:1000,bud:true}],
  ['energia',{from:'2025-04-30',to:'2026-02-28',kwh:900,zl:990}],
  ['energia',{from:'2026-02-28',to:'2026-04-30',kwh:610,zl:671}],
  ['zakupy',{name:'Mleko',done:false,t:1,cat:'nabial'}],
@@ -108,7 +108,7 @@ const tests={
     await go(page,'energia');await sum('1510 kWh');await has(page,'#enCmp','51% więcej');
     await has(page,'#enTip','Marzec–kwiecień');await has(page,'#enTip','610 kWh');await page.click('[data-eng="0"]');await has(page,'#enTip','Styczeń–luty');await page.click('#enAll summary');
     await has(page,'#enList .enrow','10,0 kWh/dzień');
-    await has(page,'#enZl','1661,00');await has(page,'#enCmp','1,10');
+    await has(page,'#enZl','1661,00');await has(page,'#enCmp','1,10');await has(page,'#enSite','Do 30 kwietnia 2025 był prąd budowlany');
     await page.click('[data-eng="1"]');await page.click('[data-enu=zl]');await has(page,'#enTip','671 zł');await page.click('[data-enu=kwh]');
     await page.click('#enOpen');assert.equal(await page.inputValue('#enFrom'),'2026-04-30');
     await page.fill('#enTo','2026-05-31');await page.fill('#enKwh','310');await page.click('#enForm .pri');await has(page,'#enList .enrow','310 kWh');
