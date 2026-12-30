@@ -1,6 +1,6 @@
 # Domek
 
-Aplikacja do zarządzania domem: wywozy śmieci i szamba, kalendarz wydarzeń, rachunki do zapłaty i lista zakupów.
+Aplikacja do zarządzania domem: wywozy śmieci i szamba, kalendarz wydarzeń, rachunki do zapłaty, zużycie prądu i lista zakupów.
 
 - Jeden plik `index.html` (HTML + CSS + JS, bez budowania), hostowany na GitHub Pages.
 - Wspólne dane i logowanie: Supabase (tabela `domek_docs`, dostęp tylko dla e-maili z tabeli `domek_members`, pilnuje tego RLS).
