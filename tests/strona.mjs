@@ -9,12 +9,15 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 
 const ROOT=new URL('..',import.meta.url),NOW='2026-06-10T10:00:00+02:00'; // a Wednesday, outside the Christmas theme
 const SIZES={telefon:[390,844],tablet:[820,1180],komputer:[1280,900],'duży ekran':[1920,1080]};
-const TABS={start:'Mój Domek',wywozy:'Wywozy',kalendarz:'Kalendarz',rachunki:'Rachunki',zakupy:'Zakupy',przepisy:'Przepisy'};
+const TABS={start:'Mój Domek',wywozy:'Wywozy',kalendarz:'Kalendarz',rachunki:'Rachunki',energia:'Energia',zakupy:'Zakupy',przepisy:'Przepisy'};
 const DOCS=[
  ['terminy',{kind:'szklo',label:'Szkło',mode:'repeat',start:'2026-06-11',every:2,unit:'w'}],
  ['terminy',{kind:'szambo',label:'Szambo',mode:'repeat',start:'2026-05-20',every:6,unit:'w'}],
  ['rachunki',{name:'Prąd',amount:120.5,due:'2026-06-15',monthly:false,paid:false}],
  ['rachunki',{name:'Internet',amount:60,due:'2026-06-08',monthly:true,paid:false}],
+ ['energia',{from:'2024-04-30',to:'2025-04-30',kwh:1000}],
+ ['energia',{from:'2025-04-30',to:'2026-02-28',kwh:900}],
+ ['energia',{from:'2026-02-28',to:'2026-04-30',kwh:610}],
  ['zakupy',{name:'Mleko',done:false,t:1,cat:'nabial'}],
  ['wydarzenia',{type:'lekarz',title:'Dentysta',date:'2026-06-12',time:'09:30',repeat:'',note:''}],
  ['przepisy',{title:'Naleśniki',url:'',image:'',ingredients:['2 szklanki mąki','3 jajka'],steps:[],t:1}],
@@ -99,6 +102,15 @@ const tests={
     await page.click('#undo button');await sum('180,50 zł');
     await page.locator('#billList .brow',{hasText:'Internet'}).locator('[data-pay]').click();await has(page,'#billList','8 lipca'); // monthly bill moves on
     await page.click('#bOpen');await page.fill('#bName','Woda');await page.fill('#bAmt','40');await page.fill('#bDue','2026-06-20');await page.click('#bSave');await sum('220,50 zł');
+  },
+  async 'energia: suma, dodaj, nakładanie, usuń i cofnij'({page}){
+    const sum=x=>page.waitForFunction(x=>document.querySelector('#enSum').textContent.replace(/\s/g,' ')===x,x),row=page.locator('#enList .enrow');
+    await go(page,'energia');await sum('1510 kWh');await has(page,'#enCmp','51% więcej');await has(page,'#enList .enrow','10,0 kWh/dzień');
+    await page.click('#enOpen');assert.equal(await page.inputValue('#enFrom'),'2026-04-30');
+    await page.fill('#enTo','2026-05-31');await page.fill('#enKwh','310');await page.click('#enForm .pri');await has(page,'#enList .enrow','310 kWh');
+    await page.click('#enOpen');await page.fill('#enFrom','2026-05-01');await page.fill('#enTo','2026-05-20');await page.fill('#enKwh','5');await page.click('#enForm .pri');
+    assert.match(await page.evaluate(()=>document.querySelector('#enTo').validationMessage),/pokrywa/);assert.equal(await row.count(),4);await page.click('#enCancel');
+    await row.first().locator('[data-endel]').click();await sum('1510 kWh');await page.click('#undo button');await has(page,'#enList .enrow','310 kWh');
   },
   async 'kalendarz: dodaj wydarzenie'({page}){
     await go(page,'kalendarz');await has(page,'#calTitle','Czerwiec 2026');

@@ -148,7 +148,7 @@ main{padding-top:10px}
 .ce{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}.ce svg{width:20px;height:20px}
 .cd.now .ce svg{background:#fff;border-radius:6px}
 @media(min-width:900px){.cd{min-height:84px}.ce svg{width:26px;height:26px}}
-#rach,#tydzien{container-type:inline-size}
+#rach,#ener,#tydzien{container-type:inline-size}
 @container (max-width:480px){#billList .row{flex-wrap:wrap}#billList .grow{flex-basis:calc(100% - 64px)}#billList .amt{flex:1 0 auto}.sum .ic{display:none}.sum strong{font-size:24px}}
 @container (max-width:600px){.strip{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:700px){
@@ -454,6 +454,18 @@ h2 .hi{width:38px;height:38px}
 @media(min-width:1100px){.calg{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 @media(min-width:600px){#mcal .cd>span:first-child{text-align:left;padding-left:3px}#mcal .cd.now>span:first-child{align-self:start;padding:0}
  #mcal .cd{padding:6px 4px}#mcal .cl i,#mcal .cd.now .cl i{font-size:12px;font-weight:700;letter-spacing:-.01em;padding:2px 4px 2px 5px;border-radius:5px;overflow-wrap:anywhere;hyphens:manual;background:color-mix(in srgb,var(--c,#888) 15%,#fff);color:color-mix(in srgb,var(--c,#666) 62%,#000);border-left:3px solid var(--c,#888)}}
+/* Energia: one row per reading; the bar is the daily average */
+#ener .sum .t2{flex:1;min-width:0}#ener .sum strong{flex:none}
+.enyr{display:flex;justify-content:space-between;margin:18px 0 4px}
+.enrow{display:grid;grid-template-columns:10.5em minmax(0,1fr) 8.5em 6em 40px;gap:4px 12px}
+.enp{font-weight:700}.end{text-align:right;white-space:nowrap}.enrow .amt{text-align:right}
+.enb{height:14px;border-radius:4px;background:#eef3f8}.enb i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--c)}
+@container (max-width:560px){#ener .sum{display:block}#ener .sum strong{display:block;margin-top:6px}.enp{white-space:nowrap}.enrow{gap:4px 8px;grid-template-columns:minmax(0,1fr) auto 40px;grid-template-areas:"p k x" "b d x"}.enp{grid-area:p}.enb{grid-area:b;align-self:center;height:10px}.enrow .end{grid-area:d}.enrow .amt{grid-area:k}.enrow .x{grid-area:x}}
+/* seven tabs: on phones width follows the label, on tablets tighter so they stay in one row */
+@media(max-width:700px){.tabs{gap:0;padding-left:4px;padding-right:4px}.tabs a{flex:1 1 auto;padding:6px 1px}}
+@media(max-width:400px){.tabs a{font-size:10.5px;letter-spacing:-.02em}}
+@media(min-width:701px) and (max-width:960px){.tabs a{padding:8px 6px!important;font-size:14px}}
+@media(min-width:701px) and (max-width:819px){.tabs svg{display:none}}
 h1{padding-bottom:6px}/* room for descenders (j, ó) above the tinted tab bar */
 </style>
 
@@ -475,6 +487,8 @@ h1{padding-bottom:6px}/* room for descenders (j, ó) above the tinted tab bar */
   <path d="M8 17h.01" />
   <path d="M12 17h.01" />
   <path d="M16 17h.01" />
+</g></symbol><symbol id="t-bolt" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
 </g></symbol><symbol id="t-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" />
   <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" />
@@ -563,6 +577,7 @@ h1{padding-bottom:6px}/* room for descenders (j, ó) above the tinted tab bar */
  <a href="#wywozy" data-t="wywozy"><svg><use href="#t-bin"/></svg>Wywozy</a>
  <a href="#kalendarz" data-t="kalendarz"><svg><use href="#t-cal"/></svg>Kalendarz</a>
  <a href="#rachunki" data-t="rachunki"><svg><use href="#t-wallet"/></svg>Rachunki</a>
+ <a href="#energia" data-t="energia"><svg><use href="#t-bolt"/></svg>Energia</a>
  <a href="#zakupy" data-t="zakupy"><svg><use href="#t-cart"/></svg>Zakupy</a>
  <a href="#przepisy" data-t="przepisy"><svg><use href="#t-pot"/></svg>Przepisy</a>
 </nav>
@@ -650,6 +665,17 @@ h1{padding-bottom:6px}/* room for descenders (j, ó) above the tinted tab bar */
    </form>
   <details id="paidBox" hidden><summary>Ostatnio zapłacone</summary><div id="paidList"></div></details>
  </section></div>
+ <div class="tab narrow" data-tab="energia" hidden><section class="box" id="ener" style="--c:#e5a400">
+  <h2><span class="hi"><svg><use href="#bolt"/></svg></span>Energia</h2>
+  <div class="sum"><span class="t2">Ostatnie 12 miesięcy<br><span class="meta" id="enCmp"></span></span><strong id="enSum">0 kWh</strong></div>
+  <div id="enList"></div>
+  <p class="note bhint">Pasek pokazuje średnie zużycie na dzień, bo okresy między odczytami mają różną długość.</p>
+  <button type="button" id="enOpen" class="bopen">+ Dodaj odczyt</button>
+  <form class="form" id="enForm" hidden>
+   <div class="two"><label>Od<input type="date" id="enFrom" required></label><label>Do<input type="date" id="enTo" required></label><label>Zużycie (kWh)<input type="number" id="enKwh" min="0" step="any" required></label></div>
+   <div class="chips"><button class="pri">Dodaj</button><button type="button" id="enCancel">Anuluj</button></div>
+  </form>
+ </section></div>
  <div class="tab narrow" data-tab="zakupy" hidden><section class="box shop" id="zak">
   <h2><span class="hi" style="--c:var(--hot)"><svg><use href="#cart"/></svg></span>Zakupy <small id="shopCount"></small></h2>
   <form class="add" id="pForm" style="margin:0 0 8px">
@@ -722,7 +748,7 @@ function parseDates(txt){
   return [...new Set(txt.split(/[\s,;]+/).map(t=>{let m=t.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?t:null}).filter(Boolean))].sort();
 }
 
-const state={terminy:[],rachunki:[],zakupy:[],wydarzenia:[],ulubione:[],przepisy:[],plany:[]};
+const state={terminy:[],rachunki:[],zakupy:[],wydarzenia:[],ulubione:[],przepisy:[],plany:[],energia:[]};
 const ETYPES={lekarz:['Lekarz / zdrowie','kit'],urodziny:['Urodziny / rocznica','cake'],auto:['Auto / przegląd','car'],naprawa:['Serwis / naprawa','tools'],spotkanie:['Spotkanie','people'],zwierzak:['Zwierzak / weterynarz','paw'],szkola:['Szkoła / przedszkole','bag'],podroz:['Wyjazd / podróż','suitcase'],sport:['Sport / zajęcia','ball'],praca:['Praca / urząd','brief'],ogrod:['Dom i ogród','plant'],swieto:['Święto / prezent','gift'],uroda:['Fryzjer / uroda','scissors'],wydarzenie:['Inne','star']};
 const REP={'':'nie powtarzaj',w:'co tydzień',m:'co miesiąc',y:'co rok'};
 // custom event as a schedule so occ() can expand repeats
@@ -830,6 +856,7 @@ function render(){
   const paid=state.rachunki.filter(b=>b.paid).sort((a,b)=>(b.paidOn||'').localeCompare(a.paidOn||''));
   $('paidBox').hidden=!paid.length;
   $('paidList').innerHTML=paid.slice(0,10).map(b=>`<div class="row"><span class="grow">${esc(b.name)} <span class="meta">${b.paidOn?'zapłacono '+nice(b.paidOn):''}</span></span><span class="amt">${b.amount?zl(+b.amount):''}</span><button class="x" data-unpay="${esc(b.id)}">Cofnij</button><button class="x" data-bdel="${esc(b.id)}" aria-label="Usuń">✕</button></div>`).join('');
+  energia();
   const items=[...state.zakupy].sort((a,b)=>(a.done-b.done)||(a.t-b.t)),left=items.filter(p=>!p.done).length;
   $('shopCount').textContent=items.length?left+' do kupienia':'';
   const favs=new Set(state.ulubione.map(f=>f.name.toLowerCase()));
@@ -880,6 +907,31 @@ $('bForm').onsubmit=e=>{e.preventDefault();const id=$('bId').value,data={name:$(
 const noId=({id,...r})=>r;
 function undo(msg,fn){let el=$('undo');if(!el){el=document.createElement('div');el.id='undo';el.setAttribute('role','status');document.body.append(el)}
   el.innerHTML=`<span>${esc(msg)}</span><button type="button">Cofnij</button>`;el.hidden=false;el.querySelector('button').onclick=()=>{el.hidden=true;fn()};clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
+// electricity readings: {from,to,kwh}; periods differ in length, so bars compare the daily average
+const kwh=n=>Math.round(n).toLocaleString("pl-PL")+"\u00a0kWh";
+// usage between two dates; a period cut by the range counts proportionally to its days
+const used=(l,a,b)=>l.reduce((s,r)=>s+r.kwh*Math.max(0,diff(r.from>a?r.from:a,r.to<b?r.to:b))/diff(r.from,r.to),0);
+{ const l=[{from:'2025-12-31',to:'2026-02-28',kwh:590},{from:'2026-02-28',to:'2026-03-31',kwh:310}];
+  console.assert(used(l,'2025-12-31','2026-03-31')===900&&used(l,'2026-02-18','2026-03-31')===410,'used') }
+function energia(){
+  const l=[...state.energia].sort((a,b)=>b.to.localeCompare(a.to)),end=l[0]?.to,avg=r=>r.kwh/diff(r.from,r.to),max=Math.max(...l.map(avg),.01);
+  $('enSum').textContent=kwh(end?used(l,addMonths(end,-12),end):0);
+  let cmp='';
+  if(end){const y=addMonths(end,-12),yy=addMonths(end,-24),prev=l.at(-1).from<=yy?used(l,yy,y):0,p=prev?Math.round((used(l,y,end)/prev-1)*100):0;
+    cmp='do '+nice(end)+' '+end.slice(0,4)+(prev?' · '+(p?Math.abs(p)+'% '+(p>0?'więcej':'mniej'):'tyle samo')+' niż rok wcześniej ('+kwh(prev)+')':'')}
+  $('enCmp').textContent=cmp;
+  const dm=s=>{const d=parse(s);return d.getDate()+' '+MON_S[d.getMonth()]};
+  $('enList').innerHTML=l.length?[...new Set(l.map(r=>r.to.slice(0,4)))].map(y=>{const g=l.filter(r=>r.to.slice(0,4)===y),a=g.at(-1).from,b=g[0].to,part=(a>y+'-01-01'?' od '+dm(a):'')+(b<y+'-12-31'?' do '+dm(b):'');
+    return `<h3 class="ugrp enyr"><span>${y}</span><span>razem${part}: ${kwh(g.reduce((s,r)=>s+r.kwh,0))}</span></h3>`+g.map(r=>`<div class="row enrow"><span class="enp">${dm(r.from)} – ${dm(r.to)}</span><span class="enb" aria-hidden="true"><i style="width:${avg(r)/max*100}%"></i></span><span class="meta end">${avg(r).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1})} kWh/dzień</span><b class="amt">${kwh(r.kwh)}</b><button class="x" data-endel="${esc(r.id)}" aria-label="Usuń odczyt ${dm(r.from)} – ${dm(r.to)} ${y}">✕</button></div>`).join('')}).join(''):'<p class="empty">Nie ma jeszcze odczytów.</p>';
+}
+const enShow=on=>{$('enForm').hidden=!on;$('enOpen').hidden=on;if(on){$('enForm').reset();enOk();$('enFrom').value=state.energia.map(r=>r.to).sort().at(-1)||'';$('enTo').focus()}};
+const enOk=()=>$('enTo').setCustomValidity('');
+$('enOpen').onclick=()=>enShow(true);$('enCancel').onclick=()=>enShow(false);$('enFrom').oninput=$('enTo').oninput=enOk;
+$('enForm').onsubmit=e=>{e.preventDefault();const r={from:$('enFrom').value,to:$('enTo').value,kwh:+$('enKwh').value};
+  const bad=r.to<=r.from?'Data „Do” musi być późniejsza niż „Od”':state.energia.some(x=>x.from<r.to&&x.to>r.from)?'Ten okres pokrywa się z odczytem, który już jest na liście':'';
+  if(bad){$('enTo').setCustomValidity(bad);$('enTo').reportValidity();return}
+  safe(add('energia',r));enShow(false)};
+$('enList').onclick=e=>{const id=e.target.closest('[data-endel]')?.dataset.endel,x=state.energia.find(r=>r.id===id);if(x){safe(del('energia',id));undo('Usunięto odczyt: '+kwh(x.kwh),()=>safe(add('energia',noId(x))))}};
 $('pForm').onsubmit=e=>{e.preventDefault();const n=$('pName').value.trim();if(n)safe(add('zakupy',{name:n,done:false,t:Date.now(),cat:guessCat(n)}));$('pName').value='';$('pName').focus()};
 $('clearDone').onclick=()=>state.zakupy.filter(p=>p.done).forEach(p=>safe(del('zakupy',p.id)));
 $('bDue').value=TODAY;
@@ -1008,7 +1060,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rshop],[da
   if(b.dataset.rshop){const r=state.przepisy.find(x=>x.id===b.dataset.rshop),card=b.closest('.rcard');const pick=[...card.querySelectorAll('[data-ri]:checked')].map(c=>r.ingredients[+c.dataset.ri]);if(!pick.length)return;
     const res=toShop(pick,r.title);b.textContent='Dodano: '+res.added+(res.merged?' (+'+res.merged+' połączone)':'');setTimeout(()=>{b.textContent='Dodaj zaznaczone do zakupów'},3000)}
   else if(b.dataset.rdel){if(b.dataset.sure)safe(del('przepisy',b.dataset.rdel));else{b.dataset.sure=1;b.textContent='Na pewno usunąć?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Usuń przepis'},4000)}}});
-const TABS=['start','wywozy','kalendarz','rachunki','zakupy','przepisy'];let curTab='';
+const TABS=['start','wywozy','kalendarz','rachunki','energia','zakupy','przepisy'];let curTab='';
 function route(){let t=location.hash.slice(1);if(!TABS.includes(t))t='start';
   document.querySelectorAll('.tab').forEach(s=>s.hidden=s.dataset.tab!==t);
   document.querySelectorAll('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);a.toggleAttribute('aria-current',a.dataset.t===t)});
